@@ -1,5 +1,6 @@
 import { Form, Link, usePage } from '@inertiajs/react';
 
+import ApplicationProgress from '../../components/ApplicationProgress';
 import AppLayout from '../../layouts/AppLayout';
 import {
     applicationStatusMeta,
@@ -25,11 +26,41 @@ export default function Show({ gig, myApplication }: Props) {
 
     return (
         <AppLayout title={gig.title}>
-            <div className="mb-5">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
                 <Link href="/gigs" className="text-sm font-medium text-emerald-700 hover:underline">
                     ← Kembali ke daftar side gig
                 </Link>
+                {myApplication && (
+                    <Link
+                        href="/applications"
+                        className="text-sm font-medium text-stone-600 hover:text-emerald-700 hover:underline"
+                    >
+                        Buka semua lamaran saya →
+                    </Link>
+                )}
             </div>
+
+            {user && !isOwner && myApplication && (
+                <section className="mb-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 className="text-lg font-semibold text-stone-900">Status Lamaranmu di Lowongan Ini</h2>
+                            <p className="text-xs text-stone-500">
+                                Pantau tahapan seleksi dari terkirim, interview, hingga hasil akhir.
+                            </p>
+                        </div>
+                        <span
+                            className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                                applicationStatusMeta[myApplication.status].className
+                            }`}
+                        >
+                            {applicationStatusMeta[myApplication.status].label}
+                        </span>
+                    </div>
+
+                    <ApplicationProgress application={myApplication} />
+                </section>
+            )}
 
             <div className="grid gap-8 lg:grid-cols-3">
                 <article className="space-y-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs lg:col-span-2 sm:p-8">
@@ -133,19 +164,10 @@ export default function Show({ gig, myApplication }: Props) {
 
                         {user && !isOwner && myApplication && (
                             <div className="space-y-4">
-                                <div className="flex items-center justify-between gap-2">
-                                    <h2 className="text-lg font-semibold text-stone-900">Lamaran Terkirim</h2>
-                                    <span
-                                        className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-                                            applicationStatusMeta[myApplication.status].className
-                                        }`}
-                                    >
-                                        {applicationStatusMeta[myApplication.status].label}
-                                    </span>
-                                </div>
+                                <h2 className="text-lg font-semibold text-stone-900">Ringkasan Lamaranmu</h2>
 
                                 <div className="rounded-xl bg-stone-50 p-3.5 text-sm text-stone-700">
-                                    <p className="text-xs font-medium text-stone-500">Catatanmu:</p>
+                                    <p className="text-xs font-medium text-stone-500">Pesan yang kamu kirim:</p>
                                     <p className="mt-1 whitespace-pre-line">{myApplication.cover_note}</p>
                                     {myApplication.proposed_pay && (
                                         <p className="mt-2 text-xs font-medium text-emerald-700">
@@ -155,11 +177,23 @@ export default function Show({ gig, myApplication }: Props) {
                                 </div>
 
                                 <div className="flex flex-col gap-2">
+                                    <Form action={`/applications/${myApplication.id}/chat`} method="post">
+                                        {({ processing }) => (
+                                            <button
+                                                type="submit"
+                                                disabled={processing}
+                                                className="min-h-11 w-full cursor-pointer rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                                            >
+                                                {processing ? 'Membuka Chat...' : 'Chat Pemberi Gig'}
+                                            </button>
+                                        )}
+                                    </Form>
+
                                     <Link
                                         href="/applications"
-                                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-300 px-4 text-sm font-medium text-stone-800 hover:bg-stone-50"
+                                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-stone-900 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
                                     >
-                                        Lihat Semua Lamaran Saya
+                                        Lihat Semua Progress Lamaran
                                     </Link>
 
                                     {myApplication.status === 'pending' && (
@@ -192,10 +226,12 @@ export default function Show({ gig, myApplication }: Props) {
                             <Form action={`/gigs/${gig.id}/applications`} method="post" className="space-y-4">
                                 {({ errors, processing }) => (
                                     <>
-                                        <h2 className="text-lg font-semibold text-stone-900">Lamar Side Gig Ini</h2>
-                                        <p className="text-xs text-stone-600">
-                                            Ceritakan singkat pengalaman atau kesiapan waktumu.
-                                        </p>
+                                        <div>
+                                            <h2 className="text-lg font-semibold text-stone-900">Lamar Side Gig Ini</h2>
+                                            <p className="mt-1 text-xs text-stone-600">
+                                                Profilmu ({user.name}) akan otomatis dilampirkan ke pemberi gig.
+                                            </p>
+                                        </div>
 
                                         <div className="space-y-1.5">
                                             <label
@@ -237,6 +273,10 @@ export default function Show({ gig, myApplication }: Props) {
                                                 aria-invalid={Boolean(errors.proposed_pay)}
                                                 className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
                                             />
+                                            <p className="text-xs text-stone-500">
+                                                Kisaran lowongan:{' '}
+                                                {formatBudget(gig.budget_min, gig.budget_max, gig.pay_type)}
+                                            </p>
                                             {errors.proposed_pay && (
                                                 <p className="text-sm text-rose-600">{errors.proposed_pay}</p>
                                             )}
@@ -247,7 +287,7 @@ export default function Show({ gig, myApplication }: Props) {
                                             disabled={processing}
                                             className="min-h-12 w-full cursor-pointer rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
                                         >
-                                            {processing ? 'Mengirim...' : 'Kirim Lamaran'}
+                                            {processing ? 'Mengirim Lamaran...' : 'Kirim Lamaran Sekarang'}
                                         </button>
                                     </>
                                 )}

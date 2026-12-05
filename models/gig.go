@@ -60,4 +60,3 @@ func ManageGig(gig *Gig) auth.Ability[User] {
 		return nil
 	}
 }
-

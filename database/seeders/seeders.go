@@ -204,8 +204,8 @@ func seedSampleGigs(ctx context.Context, employer *models.User, seeker *models.U
 		},
 	}
 
-	var firstGig models.Gig
-	for i, s := range samples {
+	createdGigs := make(map[string]models.Gig, len(samples))
+	for _, s := range samples {
 		cat := categories[s.categorySlug]
 		published := now.Add(-time.Duration(s.offsetHours) * time.Hour)
 		gig, _, err := model.FirstOrCreate[models.Gig](ctx,
@@ -229,22 +229,110 @@ func seedSampleGigs(ctx context.Context, employer *models.User, seeker *models.U
 		if err != nil {
 			return err
 		}
-		if i == 0 {
-			firstGig = gig
-		}
+		createdGigs[s.slug] = gig
 	}
 
-	if firstGig.ID != 0 {
-		_, _, err := model.FirstOrCreate[models.GigApplication](ctx,
-			db.Values{"gig_id": firstGig.ID, "seeker_id": seeker.ID},
+	sampleApps := []struct {
+		gigSlug           string
+		coverNote         string
+		proposedPay       *int64
+		status            string
+		interviewSchedule *string
+		interviewLocation *string
+		employerNote      *string
+	}{
+		{
+			gigSlug:           "barista-part-time-weekend-kemang",
+			coverNote:         "Halo! Saya sudah 1 tahun pengalaman jadi barista part-time di kedai kopi area Bandung dan akhir pekan ini sedang di Jakarta. Terbiasa dengan mesin espresso 2-group dan V60.",
+			proposedPay:       new(int64(200000)),
+			status:            models.AppInterview,
+			interviewSchedule: new("Sabtu, 6 Des 2026 • 14:00 WIB"),
+			interviewLocation: new("Kedai Kopi Kemang Lt. 2 / Google Meet: meet.google.com/sambilan-barista"),
+			employerNote:      new("Halo Sinta, profilmu cocok banget! Yuk ngobrol santai 15 menit untuk bahas jadwal shift weekend."),
+		},
+		{
+			gigSlug:      "desain-12-konten-carousel-instagram",
+			coverNote:    "Saya terbiasa membuat desain carousel Instagram di Figma dan Canva untuk brand F&B dan herbal. Siap mulai hari ini dan kirim preview 3 desain pertama dalam 24 jam.",
+			proposedPay:  new(int64(500000)),
+			status:       models.AppAccepted,
+			employerNote: new("Selamat Sinta! Kamu diterima untuk proyek desain carousel ini. Brief lengkap akan kami kirim via WhatsApp hari ini."),
+		},
+		{
+			gigSlug:     "input-rapikan-katalog-produk-marketplace",
+			coverNote:   "Saya teliti dalam pengelolaan spreadsheet dan katalog marketplace (Tokopedia/Shopee). Siap mengerjakan 150 SKU dalam 2 hari.",
+			proposedPay: new(int64(350000)),
+			status:      models.AppPending,
+		},
+	}
+
+	var interviewApp models.GigApplication
+	var interviewGig models.Gig
+	for _, sa := range sampleApps {
+		gig, ok := createdGigs[sa.gigSlug]
+		if !ok || gig.ID == 0 {
+			continue
+		}
+		app, _, err := model.FirstOrCreate[models.GigApplication](ctx,
+			db.Values{"gig_id": gig.ID, "seeker_id": seeker.ID},
 			db.Values{
-				"cover_note":   "Halo! Saya sudah 1 tahun pengalaman jadi barista part-time di kedai kopi area Bandung dan akhir pekan ini sedang di Jakarta. Terbiasa dengan mesin espresso 2-group dan V60.",
-				"proposed_pay": int64(200000),
-				"status":       models.AppShortlisted,
+				"cover_note":         sa.coverNote,
+				"proposed_pay":       sa.proposedPay,
+				"status":             sa.status,
+				"interview_schedule": sa.interviewSchedule,
+				"interview_location": sa.interviewLocation,
+				"employer_note":      sa.employerNote,
+				"status_updated_at":  now,
 			},
 		)
 		if err != nil {
 			return err
+		}
+		if sa.status == models.AppInterview {
+			interviewApp = app
+			interviewGig = gig
+		}
+	}
+
+	if interviewApp.ID != 0 {
+		conv, _, err := model.FirstOrCreate[models.Conversation](ctx,
+			db.Values{"gig_application_id": interviewApp.ID},
+			db.Values{"last_message_at": now},
+		)
+		if err != nil {
+			return err
+		}
+
+		for _, uid := range []int64{interviewGig.EmployerID, interviewApp.SeekerID} {
+			if _, _, err := model.FirstOrCreate[models.ConversationParticipant](ctx,
+				db.Values{"conversation_id": conv.ID, "user_id": uid},
+				nil,
+			); err != nil {
+				return err
+			}
+		}
+
+		existingMessages, err := model.Query[models.Message]().
+			WhereEq("conversation_id", conv.ID).
+			Count(ctx)
+		if err != nil {
+			return err
+		}
+		if existingMessages == 0 {
+			msgs := []models.Message{
+				{
+					ConversationID: conv.ID,
+					SenderID:       employer.ID,
+					Body:           "Halo Sinta! Terima kasih sudah melamar jadi Barista Weekend. Apakah bisa interview singkat hari Sabtu jam 14:00 WIB?",
+				},
+				{
+					ConversationID: conv.ID,
+					SenderID:       seeker.ID,
+					Body:           "Halo Kak Raka! Bisa banget, saya kosong di hari Sabtu jam 14:00 WIB. Mau ketemu langsung di kedai atau lewat Google Meet ya?",
+				},
+			}
+			if err := model.CreateMany(ctx, msgs); err != nil {
+				return err
+			}
 		}
 	}
 

@@ -21,4 +21,3 @@ func createGigApplicationsTable(ctx context.Context) error {
 		table.Index("gig_id", "status")
 	})
 }
-

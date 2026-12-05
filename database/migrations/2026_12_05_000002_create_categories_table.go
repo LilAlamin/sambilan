@@ -15,4 +15,3 @@ func createCategoriesTable(ctx context.Context) error {
 		table.Timestamps()
 	})
 }
-

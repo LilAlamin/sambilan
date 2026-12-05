@@ -66,6 +66,12 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                     >
                                         Lamaran Saya
                                     </Link>
+                                    <Link
+                                        href="/chat"
+                                        className="rounded-lg px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-emerald-50 hover:text-emerald-900"
+                                    >
+                                        Chat
+                                    </Link>
                                 </>
                             )}
 
@@ -82,6 +88,12 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                         className="rounded-lg px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-indigo-50 hover:text-indigo-900"
                                     >
                                         Kelola Lowongan
+                                    </Link>
+                                    <Link
+                                        href="/chat"
+                                        className="rounded-lg px-3 py-2 text-sm font-medium text-stone-700 transition hover:bg-indigo-50 hover:text-indigo-900"
+                                    >
+                                        Chat
                                     </Link>
                                     <Link
                                         href="/employer/gigs/create"
@@ -181,4 +193,3 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
         </div>
     );
 }
-

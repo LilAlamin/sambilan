@@ -61,4 +61,3 @@ func Store(r *web.Request) *web.Response {
 
 	return web.Redirect(user.HomePath())
 }
-

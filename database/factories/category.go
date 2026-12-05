@@ -18,4 +18,3 @@ var Category = factory.New(func(fake *factory.Faker) models.Category {
 		Kind: "both",
 	}
 })
-

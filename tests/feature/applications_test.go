@@ -98,6 +98,31 @@ func TestEmployerCanReviewAndAcceptApplicant(t *testing.T) {
 	client.ActingAs(&employer).
 		From(fmt.Sprintf("/employer/gigs/%d", gig.ID)).
 		Patch(fmt.Sprintf("/employer/applications/%d", app.ID), url.Values{
+			"status":             {models.AppInterview},
+			"interview_schedule": {"Sabtu, 7 Des • 14:00 WIB"},
+			"interview_location": {"meet.google.com/sambilan-test"},
+			"employer_note":      {"Siapkan portofolio singkat."},
+		}).
+		AssertRedirect(fmt.Sprintf("/employer/gigs/%d", gig.ID))
+
+	client.AssertDatabaseHas("gig_applications", db.Values{
+		"id":                 app.ID,
+		"status":             models.AppInterview,
+		"interview_schedule": "Sabtu, 7 Des • 14:00 WIB",
+		"interview_location": "meet.google.com/sambilan-test",
+		"employer_note":      "Siapkan portofolio singkat.",
+	})
+
+	client.ActingAs(&seeker).
+		Get(fmt.Sprintf("/gigs/%d", gig.ID)).
+		AssertOK().
+		AssertInertia("Gigs/Show").
+		AssertProp("myApplication.status", models.AppInterview).
+		AssertProp("myApplication.interview_schedule", "Sabtu, 7 Des • 14:00 WIB")
+
+	client.ActingAs(&employer).
+		From(fmt.Sprintf("/employer/gigs/%d", gig.ID)).
+		Patch(fmt.Sprintf("/employer/applications/%d", app.ID), url.Values{
 			"status": {models.AppAccepted},
 		}).
 		AssertRedirect(fmt.Sprintf("/employer/gigs/%d", gig.ID))

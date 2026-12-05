@@ -84,4 +84,3 @@ func TestLoginRejectsWrongPassword(t *testing.T) {
 		"password": {"salah-banget"},
 	}).AssertRedirectBackWithErrors("email").AssertGuest()
 }
-

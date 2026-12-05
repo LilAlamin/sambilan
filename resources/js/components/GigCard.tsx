@@ -1,13 +1,14 @@
 import { Link } from '@inertiajs/react';
 
-import { formatBudget, type Gig, workTypeLabels } from '../types';
+import { type ApplicationStatus, applicationStatusMeta, formatBudget, type Gig, workTypeLabels } from '../types';
 
 interface GigCardProps {
     gig: Gig;
     href?: string;
+    applicationStatus?: ApplicationStatus;
 }
 
-export default function GigCard({ gig, href }: GigCardProps) {
+export default function GigCard({ gig, href, applicationStatus }: GigCardProps) {
     const target = href ?? `/gigs/${gig.id}`;
     const workBadge =
         gig.work_type === 'remote'
@@ -15,6 +16,7 @@ export default function GigCard({ gig, href }: GigCardProps) {
             : gig.work_type === 'hybrid'
               ? 'bg-amber-50 text-amber-800 border-amber-200'
               : 'bg-emerald-50 text-emerald-800 border-emerald-200';
+    const appBadge = applicationStatus ? applicationStatusMeta[applicationStatus] : null;
 
     return (
         <article className="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-xs transition hover:border-emerald-300 hover:shadow-sm">
@@ -27,6 +29,16 @@ export default function GigCard({ gig, href }: GigCardProps) {
                         {workTypeLabels[gig.work_type]}
                     </span>
                 </div>
+
+                {appBadge && (
+                    <div className="mt-2.5">
+                        <span
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${appBadge.className}`}
+                        >
+                            <span>Sudah Dilamar • {appBadge.label}</span>
+                        </span>
+                    </div>
+                )}
 
                 <h3 className="mt-3 text-lg font-semibold leading-snug text-stone-900">
                     <Link href={target} className="hover:text-emerald-700">
@@ -51,6 +63,17 @@ export default function GigCard({ gig, href }: GigCardProps) {
                     <span>Oleh {gig.employer?.name ?? 'Pemberi Gig'}</span>
                     {typeof gig.applications_count === 'number' && <span>{gig.applications_count} pelamar</span>}
                 </div>
+
+                <Link
+                    href={target}
+                    className={`mt-3.5 inline-flex min-h-10 w-full items-center justify-center rounded-xl px-4 text-xs font-semibold transition ${
+                        appBadge
+                            ? 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                            : 'bg-stone-900 text-white hover:bg-emerald-700'
+                    }`}
+                >
+                    {appBadge ? 'Cek Progress Lamaran →' : 'Lihat Detail & Lamar →'}
+                </Link>
             </div>
         </article>
     );

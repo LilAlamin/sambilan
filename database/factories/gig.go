@@ -37,4 +37,3 @@ func DraftGig(_ *factory.Faker, gig *models.Gig) {
 func ClosedGig(_ *factory.Faker, gig *models.Gig) {
 	gig.Status = models.GigClosed
 }
-

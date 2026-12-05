@@ -9,11 +9,13 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/applications"
+	"app/handlers/conversations"
 	"app/handlers/dashboards"
 	"app/handlers/employerapplications"
 	"app/handlers/employerdashboard"
 	"app/handlers/employergigs"
 	"app/handlers/gigs"
+	"app/handlers/messages"
 	"app/handlers/modeswitches"
 	"app/handlers/profiles"
 	"app/handlers/registrations"
@@ -55,6 +57,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Delete("/employer/gigs/{gig}", employergigs.Destroy).Name("employer.gigs.destroy")
 
 		route.Patch("/employer/applications/{application}", employerapplications.Update).Name("employer.applications.update")
+
+		route.Get("/chat", conversations.Index).Name("chat.index")
+		route.Post("/applications/{application}/chat", conversations.Store).Name("applications.chat.store")
+		route.Get("/chat/{conversation}", conversations.Show).Name("chat.show")
+		route.Post("/chat/{conversation}/messages", messages.Store).Name("chat.messages.store")
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {

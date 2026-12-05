@@ -226,4 +226,3 @@ func Destroy(r *web.Request) *web.Response {
 
 	return web.RedirectRoute("employer.gigs.index")
 }
-

@@ -2,7 +2,7 @@ export type UserMode = 'seeker' | 'employer';
 export type WorkType = 'onsite' | 'remote' | 'hybrid';
 export type PayType = 'hourly' | 'daily' | 'fixed';
 export type GigStatus = 'draft' | 'open' | 'closed';
-export type ApplicationStatus = 'pending' | 'shortlisted' | 'accepted' | 'rejected';
+export type ApplicationStatus = 'pending' | 'shortlisted' | 'interview' | 'accepted' | 'rejected';
 
 export interface User {
     id: number;
@@ -32,6 +32,10 @@ export interface GigApplication {
     cover_note: string;
     proposed_pay: number | null;
     status: ApplicationStatus;
+    interview_schedule: string | null;
+    interview_location: string | null;
+    employer_note: string | null;
+    status_updated_at: string | null;
     created_at: string;
     updated_at: string;
     gig?: Gig;
@@ -60,6 +64,33 @@ export interface Gig {
     category?: Category;
     applications?: GigApplication[];
     applications_count?: number;
+}
+
+export interface ConversationParticipant {
+    id: number;
+    conversation_id: number;
+    user_id: number;
+    last_read_at: string | null;
+    user?: User;
+}
+
+export interface ChatMessage {
+    id: number;
+    conversation_id: number;
+    sender_id: number;
+    body: string;
+    created_at: string;
+    sender?: User;
+}
+
+export interface Conversation {
+    id: number;
+    gig_application_id: number;
+    last_message_at: string | null;
+    created_at: string;
+    gig_application?: GigApplication;
+    participants?: ConversationParticipant[];
+    messages?: ChatMessage[];
 }
 
 export interface SharedProps {
@@ -111,7 +142,7 @@ export const gigStatusMeta: Record<GigStatus, { label: string; className: string
 export const applicationStatusMeta: Record<ApplicationStatus, { label: string; className: string }> = {
     pending: { label: 'Menunggu Review', className: 'bg-amber-100 text-amber-800 border-amber-200' },
     shortlisted: { label: 'Shortlisted', className: 'bg-sky-100 text-sky-800 border-sky-200' },
+    interview: { label: 'Tahap Interview', className: 'bg-violet-100 text-violet-800 border-violet-200' },
     accepted: { label: 'Diterima', className: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
-    rejected: { label: 'Ditolak', className: 'bg-rose-100 text-rose-800 border-rose-200' },
+    rejected: { label: 'Belum Lolos', className: 'bg-rose-100 text-rose-800 border-rose-200' },
 };
-

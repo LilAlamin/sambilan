@@ -77,4 +77,3 @@ func UpdateGig(ctx context.Context, gig *models.Gig, data GigData) error {
 
 	return model.Save(ctx, gig)
 }
-

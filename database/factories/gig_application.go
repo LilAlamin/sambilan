@@ -12,4 +12,3 @@ var GigApplication = factory.New(func(_ *factory.Faker) models.GigApplication {
 		Status:    models.AppPending,
 	}
 }).For("gig", Gig).For("seeker", User)
-

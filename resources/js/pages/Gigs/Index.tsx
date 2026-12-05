@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 
 import GigCard from '../../components/GigCard';
 import AppLayout from '../../layouts/AppLayout';
-import type { Category, Gig } from '../../types';
+import type { ApplicationStatus, Category, Gig } from '../../types';
 
 interface Filters {
     q: string;
@@ -15,9 +15,10 @@ interface Props {
     gigs: Gig[];
     categories: Category[];
     filters: Filters;
+    appliedStatuses?: Record<string, ApplicationStatus>;
 }
 
-export default function Index({ gigs, categories, filters }: Props) {
+export default function Index({ gigs, categories, filters, appliedStatuses = {} }: Props) {
     const hasActiveFilter = Boolean(filters.q || filters.category || filters.work_type || filters.pay_type);
 
     return (
@@ -127,7 +128,7 @@ export default function Index({ gigs, categories, filters }: Props) {
             {gigs.length > 0 ? (
                 <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {gigs.map((gig) => (
-                        <GigCard key={gig.id} gig={gig} />
+                        <GigCard key={gig.id} gig={gig} applicationStatus={appliedStatuses[String(gig.id)]} />
                     ))}
                 </div>
             ) : (

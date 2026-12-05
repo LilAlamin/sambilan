@@ -30,4 +30,3 @@ func createGigsTable(ctx context.Context) error {
 		table.Index("category_id", "status")
 	})
 }
-

@@ -9,4 +9,3 @@ import (
 func Show(r *web.Request) *web.Response {
 	return web.Redirect(models.CurrentUser(r).HomePath())
 }
-

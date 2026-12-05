@@ -68,10 +68,25 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	appliedStatuses := map[int64]string{}
+	if user := models.CurrentUser(r); user != nil && len(gigs) > 0 {
+		myApps, err := model.Query[models.GigApplication]().
+			WhereEq("seeker_id", user.ID).
+			WhereIn("gig_id", model.Keys(gigs)).
+			Get(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		for _, app := range myApps {
+			appliedStatuses[app.GigID] = app.Status
+		}
+	}
+
 	return inertia.Render("Gigs/Index", inertia.Props{
-		"gigs":       gigs,
-		"categories": categories,
-		"filters":    filters,
+		"gigs":            gigs,
+		"categories":      categories,
+		"filters":         filters,
+		"appliedStatuses": appliedStatuses,
 	})
 }
 
@@ -108,4 +123,3 @@ func Show(r *web.Request) *web.Response {
 		"myApplication": myApplication,
 	})
 }
-

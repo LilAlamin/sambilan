@@ -15,4 +15,3 @@ func addProfileFieldsToUsersTable(ctx context.Context) error {
 		table.String("skills").Length(500).Nullable()
 	})
 }
-

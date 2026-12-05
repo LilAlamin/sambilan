@@ -12,4 +12,3 @@ type Category struct {
 
 	Gigs []Gig `json:"gigs,omitzero" model:"has_many"`
 }
-

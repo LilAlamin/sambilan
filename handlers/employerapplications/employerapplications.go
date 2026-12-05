@@ -13,7 +13,10 @@ import (
 )
 
 type UpdateStatus struct {
-	Status string `json:"status"`
+	Status            string  `json:"status"`
+	InterviewSchedule *string `json:"interview_schedule"`
+	InterviewLocation *string `json:"interview_location"`
+	EmployerNote      *string `json:"employer_note"`
 }
 
 func (f *UpdateStatus) Rules() validation.Rules {
@@ -21,9 +24,13 @@ func (f *UpdateStatus) Rules() validation.Rules {
 		rule.Field(&f.Status, rule.Required, rule.In(
 			models.AppPending,
 			models.AppShortlisted,
+			models.AppInterview,
 			models.AppAccepted,
 			models.AppRejected,
 		)),
+		rule.Field(&f.InterviewSchedule, rule.Max(150)),
+		rule.Field(&f.InterviewLocation, rule.Max(255)),
+		rule.Field(&f.EmployerNote, rule.Max(1000)),
 	)
 }
 
@@ -47,12 +54,17 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := actions.UpdateApplicationStatus(r, &app, form.Status); err != nil {
+	err = actions.UpdateApplicationStatus(r, &app, actions.ApplicationProgressUpdate{
+		Status:            form.Status,
+		InterviewSchedule: form.InterviewSchedule,
+		InterviewLocation: form.InterviewLocation,
+		EmployerNote:      form.EmployerNote,
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 
-	inertia.Flash(r, "toast", "Status pelamar diperbarui.")
+	inertia.Flash(r, "toast", "Progress lamaran pelamar diperbarui.")
 
 	return web.Back()
 }
-

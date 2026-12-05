@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
@@ -15,6 +16,13 @@ var (
 	ErrOwnGig               = errors.New("kamu tidak bisa melamar ke lowongan yang kamu pasang sendiri")
 	ErrDuplicateApplication = errors.New("kamu sudah mengirim lamaran untuk lowongan ini")
 )
+
+type ApplicationProgressUpdate struct {
+	Status            string
+	InterviewSchedule *string
+	InterviewLocation *string
+	EmployerNote      *string
+}
 
 func ApplyToGig(ctx context.Context, seeker *models.User, gig *models.Gig, coverNote string, proposedPay *int64) (models.GigApplication, error) {
 	if gig.Status != models.GigOpen {
@@ -36,12 +44,14 @@ func ApplyToGig(ctx context.Context, seeker *models.User, gig *models.Gig, cover
 		return models.GigApplication{}, ErrDuplicateApplication
 	}
 
+	now := date.Now(ctx)
 	application := models.GigApplication{
-		GigID:       gig.ID,
-		SeekerID:    seeker.ID,
-		CoverNote:   coverNote,
-		ProposedPay: proposedPay,
-		Status:      models.AppPending,
+		GigID:           gig.ID,
+		SeekerID:        seeker.ID,
+		CoverNote:       coverNote,
+		ProposedPay:     proposedPay,
+		Status:          models.AppPending,
+		StatusUpdatedAt: &now,
 	}
 
 	if err := model.Create(ctx, &application); err != nil {
@@ -55,7 +65,21 @@ func ApplyToGig(ctx context.Context, seeker *models.User, gig *models.Gig, cover
 	return application, nil
 }
 
-func UpdateApplicationStatus(ctx context.Context, app *models.GigApplication, status string) error {
-	return model.Update(ctx, app, db.Values{"status": status})
-}
+func UpdateApplicationStatus(ctx context.Context, app *models.GigApplication, in ApplicationProgressUpdate) error {
+	values := db.Values{
+		"status":            in.Status,
+		"status_updated_at": date.Now(ctx),
+	}
 
+	if in.InterviewSchedule != nil {
+		values["interview_schedule"] = in.InterviewSchedule
+	}
+	if in.InterviewLocation != nil {
+		values["interview_location"] = in.InterviewLocation
+	}
+	if in.EmployerNote != nil {
+		values["employer_note"] = in.EmployerNote
+	}
+
+	return model.Update(ctx, app, values)
+}
