@@ -1,0 +1,63 @@
+package routes
+
+import (
+	"net/http"
+
+	"go.laravel.com/auth"
+	"go.laravel.com/config"
+	"go.laravel.com/routing"
+	"go.laravel.com/web"
+
+	"app/handlers/applications"
+	"app/handlers/dashboards"
+	"app/handlers/employerapplications"
+	"app/handlers/employerdashboard"
+	"app/handlers/employergigs"
+	"app/handlers/gigs"
+	"app/handlers/modeswitches"
+	"app/handlers/profiles"
+	"app/handlers/registrations"
+	"app/handlers/sessions"
+	"app/handlers/welcome"
+)
+
+func Web(route *routing.Router, cfg *config.Config) {
+	route.Get("/", welcome.Show).Name("home")
+	route.Get("/gigs", gigs.Index).Name("gigs.index")
+	route.Get("/gigs/{gig}", gigs.Show).Name("gigs.show")
+
+	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
+		route.Get("/login", sessions.Create).Name("login")
+		route.Post("/login", sessions.Store)
+		route.Get("/register", registrations.Create).Name("register")
+		route.Post("/register", registrations.Store)
+	})
+
+	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+		route.Post("/logout", sessions.Destroy).Name("logout")
+		route.Get("/dashboard", dashboards.Show).Name("dashboard")
+		route.Post("/mode-switches", modeswitches.Store).Name("mode.switch")
+
+		route.Get("/profile", profiles.Edit).Name("profile.edit")
+		route.Patch("/profile", profiles.Update).Name("profile.update")
+
+		route.Get("/applications", applications.Index).Name("applications.index")
+		route.Post("/gigs/{gig}/applications", applications.Store).Name("applications.store")
+		route.Delete("/applications/{application}", applications.Destroy).Name("applications.destroy")
+
+		route.Get("/employer/dashboard", employerdashboard.Show).Name("employer.dashboard")
+		route.Get("/employer/gigs", employergigs.Index).Name("employer.gigs.index")
+		route.Get("/employer/gigs/create", employergigs.Create).Name("employer.gigs.create")
+		route.Post("/employer/gigs", employergigs.Store).Name("employer.gigs.store")
+		route.Get("/employer/gigs/{gig}", employergigs.Show).Name("employer.gigs.show")
+		route.Get("/employer/gigs/{gig}/edit", employergigs.Edit).Name("employer.gigs.edit")
+		route.Patch("/employer/gigs/{gig}", employergigs.Update).Name("employer.gigs.update")
+		route.Delete("/employer/gigs/{gig}", employergigs.Destroy).Name("employer.gigs.destroy")
+
+		route.Patch("/employer/applications/{application}", employerapplications.Update).Name("employer.applications.update")
+	})
+
+	route.Fallback(func(*web.Request) *web.Response {
+		return web.Abort(http.StatusNotFound)
+	})
+}
