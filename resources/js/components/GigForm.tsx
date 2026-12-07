@@ -1,6 +1,16 @@
 import { Form, Link } from '@inertiajs/react';
+import { Save } from 'lucide-react';
+import { useState } from 'react';
 
-import type { Category, Gig } from '../types';
+import { Button } from '@/components/ui/button';
+import { Input, InputGroup } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
+import type { Category, Gig, GigStatus, PayType, WorkType } from '@/types';
 
 interface GigFormProps {
     action: string;
@@ -12,20 +22,20 @@ interface GigFormProps {
 }
 
 export default function GigForm({ action, method, categories, gig, submitLabel, cancelHref }: GigFormProps) {
-    const defaultCategoryId = gig?.category_id ?? categories[0]?.id ?? '';
-    const defaultWorkType = gig?.work_type ?? 'onsite';
-    const defaultPayType = gig?.pay_type ?? 'daily';
-    const defaultStatus = gig?.status ?? 'open';
+    const [categoryId, setCategoryId] = useState(String(gig?.category_id ?? categories[0]?.id ?? ''));
+    const [workType, setWorkType] = useState<WorkType>(gig?.work_type ?? 'onsite');
+    const [payType, setPayType] = useState<PayType>(gig?.pay_type ?? 'daily');
+    const [status, setStatus] = useState<GigStatus>(gig?.status ?? 'open');
 
     return (
         <Form action={action} method={method} className="space-y-6">
             {({ errors, processing }) => (
                 <>
-                    <div className="space-y-1.5">
-                        <label htmlFor="title" className="block text-sm font-medium text-stone-800">
+                    <div className="space-y-2">
+                        <Label htmlFor="title">
                             Judul Lowongan <span aria-hidden="true">*</span>
-                        </label>
-                        <input
+                        </Label>
+                        <Input
                             id="title"
                             name="title"
                             type="text"
@@ -35,42 +45,47 @@ export default function GigForm({ action, method, categories, gig, submitLabel, 
                             placeholder="Contoh: Barista Part-Time Weekend atau Desain Banner Promo"
                             aria-invalid={Boolean(errors.title)}
                             aria-describedby={errors.title ? 'title-error' : undefined}
-                            className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                            className="h-11"
                         />
                         {errors.title && (
-                            <p id="title-error" className="text-sm text-rose-600">
+                            <p id="title-error" className="text-xs font-medium text-destructive">
                                 {errors.title}
                             </p>
                         )}
                     </div>
 
-                    <div className="grid gap-6 sm:grid-cols-2">
-                        <div className="space-y-1.5">
-                            <label htmlFor="category_id" className="block text-sm font-medium text-stone-800">
+                    <div className="grid gap-5 sm:grid-cols-2">
+                        <div className="space-y-2">
+                            <Label htmlFor="category-trigger">
                                 Kategori <span aria-hidden="true">*</span>
-                            </label>
-                            <select
-                                id="category_id"
-                                name="category_id"
-                                required
-                                defaultValue={String(defaultCategoryId)}
-                                aria-invalid={Boolean(errors.category_id)}
-                                className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
-                            >
-                                {categories.map((cat) => (
-                                    <option key={cat.id} value={cat.id}>
-                                        {cat.name}
-                                    </option>
-                                ))}
-                            </select>
-                            {errors.category_id && <p className="text-sm text-rose-600">{errors.category_id}</p>}
+                            </Label>
+                            <input type="hidden" name="category_id" value={categoryId} />
+                            <Select value={categoryId} onValueChange={setCategoryId}>
+                                <SelectTrigger
+                                    id="category-trigger"
+                                    aria-invalid={Boolean(errors.category_id)}
+                                    className="h-11"
+                                >
+                                    <SelectValue placeholder="Pilih kategori" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {categories.map((cat) => (
+                                        <SelectItem key={cat.id} value={String(cat.id)}>
+                                            {cat.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            {errors.category_id && (
+                                <p className="text-xs font-medium text-destructive">{errors.category_id}</p>
+                            )}
                         </div>
 
-                        <div className="space-y-1.5">
-                            <label htmlFor="slots" className="block text-sm font-medium text-stone-800">
+                        <div className="space-y-2">
+                            <Label htmlFor="slots">
                                 Jumlah Orang Dibutuhkan <span aria-hidden="true">*</span>
-                            </label>
-                            <input
+                            </Label>
+                            <Input
                                 id="slots"
                                 name="slots"
                                 type="number"
@@ -79,17 +94,22 @@ export default function GigForm({ action, method, categories, gig, submitLabel, 
                                 required
                                 defaultValue={gig?.slots ?? 1}
                                 aria-invalid={Boolean(errors.slots)}
-                                className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                                className="h-11 font-mono tabular-nums"
                             />
-                            {errors.slots && <p className="text-sm text-rose-600">{errors.slots}</p>}
+                            {errors.slots && <p className="text-xs font-medium text-destructive">{errors.slots}</p>}
                         </div>
                     </div>
 
-                    <fieldset className="space-y-2">
-                        <legend className="text-sm font-medium text-stone-800">
+                    <fieldset className="space-y-2.5">
+                        <legend className="text-sm font-medium text-foreground">
                             Tipe Kerja <span aria-hidden="true">*</span>
                         </legend>
-                        <div className="grid gap-3 sm:grid-cols-3">
+                        <input type="hidden" name="work_type" value={workType} />
+                        <RadioGroup
+                            value={workType}
+                            onValueChange={(value) => setWorkType(value as WorkType)}
+                            className="grid gap-3 sm:grid-cols-3"
+                        >
                             {[
                                 { value: 'onsite', label: 'Di Lokasi (Onsite)', desc: 'Kerja fisik di tempat' },
                                 { value: 'remote', label: 'Remote / Online', desc: 'Dikerjakan dari mana saja' },
@@ -97,31 +117,33 @@ export default function GigForm({ action, method, categories, gig, submitLabel, 
                             ].map((opt) => (
                                 <label
                                     key={opt.value}
-                                    className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-stone-200 bg-stone-50/70 p-3 hover:border-indigo-300"
+                                    htmlFor={`work-type-${opt.value}`}
+                                    className={cn(
+                                        'flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-colors',
+                                        workType === opt.value
+                                            ? 'border-primary bg-soft/35 ring-1 ring-primary/30'
+                                            : 'border-border bg-surface hover:bg-accent/50',
+                                    )}
                                 >
-                                    <input
-                                        type="radio"
-                                        name="work_type"
+                                    <RadioGroupItem
+                                        id={`work-type-${opt.value}`}
                                         value={opt.value}
-                                        defaultChecked={defaultWorkType === opt.value}
-                                        className="mt-1 accent-indigo-600"
+                                        className="mt-0.5"
                                     />
                                     <span>
-                                        <span className="block text-sm font-medium text-stone-900">{opt.label}</span>
-                                        <span className="block text-xs text-stone-500">{opt.desc}</span>
+                                        <span className="block text-sm font-semibold text-foreground">{opt.label}</span>
+                                        <span className="block text-xs text-muted-foreground">{opt.desc}</span>
                                     </span>
                                 </label>
                             ))}
-                        </div>
-                        {errors.work_type && <p className="text-sm text-rose-600">{errors.work_type}</p>}
+                        </RadioGroup>
+                        {errors.work_type && <p className="text-xs font-medium text-destructive">{errors.work_type}</p>}
                     </fieldset>
 
-                    <div className="grid gap-6 sm:grid-cols-2">
-                        <div className="space-y-1.5">
-                            <label htmlFor="location" className="block text-sm font-medium text-stone-800">
-                                Lokasi (wajib untuk Onsite / Hybrid)
-                            </label>
-                            <input
+                    <div className="grid gap-5 sm:grid-cols-2">
+                        <div className="space-y-2">
+                            <Label htmlFor="location">Lokasi (wajib untuk Onsite / Hybrid)</Label>
+                            <Input
                                 id="location"
                                 name="location"
                                 type="text"
@@ -129,16 +151,16 @@ export default function GigForm({ action, method, categories, gig, submitLabel, 
                                 defaultValue={gig?.location ?? ''}
                                 placeholder="Contoh: Kemang, Jakarta Selatan"
                                 aria-invalid={Boolean(errors.location)}
-                                className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                                className="h-11"
                             />
-                            {errors.location && <p className="text-sm text-rose-600">{errors.location}</p>}
+                            {errors.location && (
+                                <p className="text-xs font-medium text-destructive">{errors.location}</p>
+                            )}
                         </div>
 
-                        <div className="space-y-1.5">
-                            <label htmlFor="schedule_note" className="block text-sm font-medium text-stone-800">
-                                Jadwal / Tenggat Waktu
-                            </label>
-                            <input
+                        <div className="space-y-2">
+                            <Label htmlFor="schedule_note">Jadwal / Tenggat Waktu</Label>
+                            <Input
                                 id="schedule_note"
                                 name="schedule_note"
                                 type="text"
@@ -146,17 +168,26 @@ export default function GigForm({ action, method, categories, gig, submitLabel, 
                                 defaultValue={gig?.schedule_note ?? ''}
                                 placeholder="Contoh: Sabtu–Minggu 09:00–17:00 atau 5 hari kerja"
                                 aria-invalid={Boolean(errors.schedule_note)}
-                                className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                                className="h-11"
                             />
-                            {errors.schedule_note && <p className="text-sm text-rose-600">{errors.schedule_note}</p>}
+                            {errors.schedule_note && (
+                                <p className="text-xs font-medium text-destructive">{errors.schedule_note}</p>
+                            )}
                         </div>
                     </div>
 
-                    <fieldset className="space-y-2">
-                        <legend className="text-sm font-medium text-stone-800">
+                    <Separator />
+
+                    <fieldset className="space-y-2.5">
+                        <legend className="text-sm font-medium text-foreground">
                             Skema Bayaran <span aria-hidden="true">*</span>
                         </legend>
-                        <div className="grid gap-3 sm:grid-cols-3">
+                        <input type="hidden" name="pay_type" value={payType} />
+                        <RadioGroup
+                            value={payType}
+                            onValueChange={(value) => setPayType(value as PayType)}
+                            className="grid gap-3 sm:grid-cols-3"
+                        >
                             {[
                                 { value: 'hourly', label: 'Per Jam' },
                                 { value: 'daily', label: 'Per Hari / Shift' },
@@ -164,64 +195,70 @@ export default function GigForm({ action, method, categories, gig, submitLabel, 
                             ].map((opt) => (
                                 <label
                                     key={opt.value}
-                                    className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-stone-200 bg-stone-50/70 p-3 hover:border-indigo-300"
+                                    htmlFor={`pay-type-${opt.value}`}
+                                    className={cn(
+                                        'flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 transition-colors',
+                                        payType === opt.value
+                                            ? 'border-primary bg-soft/35 ring-1 ring-primary/30'
+                                            : 'border-border bg-surface hover:bg-accent/50',
+                                    )}
                                 >
-                                    <input
-                                        type="radio"
-                                        name="pay_type"
-                                        value={opt.value}
-                                        defaultChecked={defaultPayType === opt.value}
-                                        className="accent-indigo-600"
-                                    />
-                                    <span className="text-sm font-medium text-stone-900">{opt.label}</span>
+                                    <RadioGroupItem id={`pay-type-${opt.value}`} value={opt.value} />
+                                    <span className="text-sm font-semibold text-foreground">{opt.label}</span>
                                 </label>
                             ))}
-                        </div>
-                        {errors.pay_type && <p className="text-sm text-rose-600">{errors.pay_type}</p>}
+                        </RadioGroup>
+                        {errors.pay_type && <p className="text-xs font-medium text-destructive">{errors.pay_type}</p>}
                     </fieldset>
 
-                    <div className="grid gap-6 sm:grid-cols-2">
-                        <div className="space-y-1.5">
-                            <label htmlFor="budget_min" className="block text-sm font-medium text-stone-800">
+                    <div className="grid gap-5 sm:grid-cols-2">
+                        <div className="space-y-2">
+                            <Label htmlFor="budget_min">
                                 Bayaran Minimum (IDR) <span aria-hidden="true">*</span>
-                            </label>
-                            <input
-                                id="budget_min"
-                                name="budget_min"
-                                type="number"
-                                min={10000}
-                                step={5000}
-                                required
-                                defaultValue={gig?.budget_min ?? 150000}
-                                aria-invalid={Boolean(errors.budget_min)}
-                                className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
-                            />
-                            {errors.budget_min && <p className="text-sm text-rose-600">{errors.budget_min}</p>}
+                            </Label>
+                            <InputGroup start={<span className="font-mono text-xs font-semibold">Rp</span>}>
+                                <Input
+                                    id="budget_min"
+                                    name="budget_min"
+                                    type="number"
+                                    min={10000}
+                                    step={5000}
+                                    required
+                                    defaultValue={gig?.budget_min ?? 150000}
+                                    aria-invalid={Boolean(errors.budget_min)}
+                                    className="h-11 font-mono tabular-nums"
+                                />
+                            </InputGroup>
+                            {errors.budget_min && (
+                                <p className="text-xs font-medium text-destructive">{errors.budget_min}</p>
+                            )}
                         </div>
 
-                        <div className="space-y-1.5">
-                            <label htmlFor="budget_max" className="block text-sm font-medium text-stone-800">
-                                Bayaran Maksimum (IDR, opsional)
-                            </label>
-                            <input
-                                id="budget_max"
-                                name="budget_max"
-                                type="number"
-                                min={10000}
-                                step={5000}
-                                defaultValue={gig?.budget_max ?? ''}
-                                aria-invalid={Boolean(errors.budget_max)}
-                                className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
-                            />
-                            {errors.budget_max && <p className="text-sm text-rose-600">{errors.budget_max}</p>}
+                        <div className="space-y-2">
+                            <Label htmlFor="budget_max">Bayaran Maksimum (IDR, opsional)</Label>
+                            <InputGroup start={<span className="font-mono text-xs font-semibold">Rp</span>}>
+                                <Input
+                                    id="budget_max"
+                                    name="budget_max"
+                                    type="number"
+                                    min={10000}
+                                    step={5000}
+                                    defaultValue={gig?.budget_max ?? ''}
+                                    aria-invalid={Boolean(errors.budget_max)}
+                                    className="h-11 font-mono tabular-nums"
+                                />
+                            </InputGroup>
+                            {errors.budget_max && (
+                                <p className="text-xs font-medium text-destructive">{errors.budget_max}</p>
+                            )}
                         </div>
                     </div>
 
-                    <div className="space-y-1.5">
-                        <label htmlFor="description" className="block text-sm font-medium text-stone-800">
+                    <div className="space-y-2">
+                        <Label htmlFor="description">
                             Deskripsi Pekerjaan &amp; Kualifikasi <span aria-hidden="true">*</span>
-                        </label>
-                        <textarea
+                        </Label>
+                        <Textarea
                             id="description"
                             name="description"
                             rows={5}
@@ -231,16 +268,22 @@ export default function GigForm({ action, method, categories, gig, submitLabel, 
                             defaultValue={gig?.description ?? ''}
                             placeholder="Jelaskan detail pekerjaan, jam kerja atau deliverable, serta perlengkapan yang perlu disiapkan..."
                             aria-invalid={Boolean(errors.description)}
-                            className="w-full rounded-xl border border-stone-300 bg-white p-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
                         />
-                        {errors.description && <p className="text-sm text-rose-600">{errors.description}</p>}
+                        {errors.description && (
+                            <p className="text-xs font-medium text-destructive">{errors.description}</p>
+                        )}
                     </div>
 
-                    <fieldset className="space-y-2">
-                        <legend className="text-sm font-medium text-stone-800">
+                    <fieldset className="space-y-2.5">
+                        <legend className="text-sm font-medium text-foreground">
                             Status Publikasi <span aria-hidden="true">*</span>
                         </legend>
-                        <div className="grid gap-3 sm:grid-cols-3">
+                        <input type="hidden" name="status" value={status} />
+                        <RadioGroup
+                            value={status}
+                            onValueChange={(value) => setStatus(value as GigStatus)}
+                            className="grid gap-3 sm:grid-cols-3"
+                        >
                             {[
                                 { value: 'open', label: 'Tayangkan (Open)' },
                                 { value: 'draft', label: 'Simpan Draft' },
@@ -248,36 +291,30 @@ export default function GigForm({ action, method, categories, gig, submitLabel, 
                             ].map((opt) => (
                                 <label
                                     key={opt.value}
-                                    className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-stone-200 bg-stone-50/70 p-3 hover:border-indigo-300"
+                                    htmlFor={`status-${opt.value}`}
+                                    className={cn(
+                                        'flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 transition-colors',
+                                        status === opt.value
+                                            ? 'border-primary bg-soft/35 ring-1 ring-primary/30'
+                                            : 'border-border bg-surface hover:bg-accent/50',
+                                    )}
                                 >
-                                    <input
-                                        type="radio"
-                                        name="status"
-                                        value={opt.value}
-                                        defaultChecked={defaultStatus === opt.value}
-                                        className="accent-indigo-600"
-                                    />
-                                    <span className="text-sm font-medium text-stone-900">{opt.label}</span>
+                                    <RadioGroupItem id={`status-${opt.value}`} value={opt.value} />
+                                    <span className="text-sm font-semibold text-foreground">{opt.label}</span>
                                 </label>
                             ))}
-                        </div>
-                        {errors.status && <p className="text-sm text-rose-600">{errors.status}</p>}
+                        </RadioGroup>
+                        {errors.status && <p className="text-xs font-medium text-destructive">{errors.status}</p>}
                     </fieldset>
 
                     <div className="flex flex-wrap items-center gap-3 pt-2">
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="min-h-12 cursor-pointer rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
-                        >
-                            {processing ? 'Menyimpan...' : submitLabel}
-                        </button>
-                        <Link
-                            href={cancelHref}
-                            className="inline-flex min-h-12 items-center rounded-xl border border-stone-300 bg-white px-5 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
-                        >
-                            Batal
-                        </Link>
+                        <Button type="submit" size="lg" disabled={processing}>
+                            <Save className="size-4" />
+                            <span>{processing ? 'Menyimpan...' : submitLabel}</span>
+                        </Button>
+                        <Button asChild variant="outline" size="lg">
+                            <Link href={cancelHref}>Batal</Link>
+                        </Button>
                     </div>
                 </>
             )}

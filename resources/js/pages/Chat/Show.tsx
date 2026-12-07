@@ -1,8 +1,15 @@
 import { Form, Link, usePage } from '@inertiajs/react';
 import { useConnectionStatus, useEcho } from '@laravel/echo-react';
+import { ArrowLeft, CalendarClock, Send } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge, StatusDot } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout';
+import { cn } from '@/lib/utils';
 import { applicationStatusMeta, type ChatMessage, type Conversation, type SharedProps } from '@/types';
 
 interface Props {
@@ -23,6 +30,15 @@ interface TypingWhisperPayload {
     user_id: number;
     name: string;
     typing: boolean;
+}
+
+function getInitials(name: string): string {
+    return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join('');
 }
 
 export default function Show({ conversation, messages: initialMessages }: Props) {
@@ -167,71 +183,72 @@ export default function Show({ conversation, messages: initialMessages }: Props)
     };
 
     const otherParticipant = conversation.participants?.find((p) => p.user_id !== user?.id);
+    const otherName = otherParticipant?.user?.name ?? 'Pengguna Sambilan';
     const app = conversation.gig_application;
     const gig = app?.gig;
     const statusBadge = app ? applicationStatusMeta[app.status] : null;
 
     const statusIndicator =
         connectionStatus === 'connected'
-            ? {
-                  label: 'Real-time Aktif',
-                  dot: 'bg-emerald-500',
-                  pill: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-              }
+            ? { label: 'Real-time Aktif', variant: 'soft' as const, dotTone: 'brand' as const, pulse: false }
             : connectionStatus === 'connecting' || connectionStatus === 'reconnecting'
-              ? {
-                    label: 'Menghubungkan...',
-                    dot: 'bg-amber-500 animate-pulse',
-                    pill: 'border-amber-200 bg-amber-50 text-amber-800',
-                }
-              : { label: 'Reverb Offline', dot: 'bg-stone-400', pill: 'border-stone-200 bg-stone-100 text-stone-600' };
+              ? { label: 'Menghubungkan...', variant: 'warning' as const, dotTone: 'highlight' as const, pulse: true }
+              : { label: 'Reverb Offline', variant: 'secondary' as const, dotTone: 'muted' as const, pulse: false };
 
     return (
-        <AppLayout title={`Chat — ${otherParticipant?.user?.name ?? 'Percakapan'}`}>
-            <div className="mb-4 flex items-center justify-between gap-2">
-                <Link href="/chat" className="text-sm font-medium text-emerald-700 hover:underline">
-                    ← Kembali ke daftar chat
-                </Link>
-                <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${statusIndicator.pill}`}
-                >
-                    <span className={`size-2 rounded-full ${statusIndicator.dot}`} />
+        <AppLayout title={`Chat — ${otherName}`}>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <Button asChild variant="ghost" size="sm" className="-ml-2">
+                    <Link href="/chat">
+                        <ArrowLeft className="size-4" />
+                        <span>Kembali ke daftar chat</span>
+                    </Link>
+                </Button>
+                <Badge variant={statusIndicator.variant}>
+                    <StatusDot
+                        tone={statusIndicator.dotTone}
+                        className={statusIndicator.pulse ? 'animate-pulse' : undefined}
+                    />
                     {statusIndicator.label}
-                </span>
+                </Badge>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
-                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-stone-50/80 px-5 py-4">
-                    <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <h1 className="text-lg font-semibold text-stone-900">
-                                {otherParticipant?.user?.name ?? 'Pengguna Sambilan'}
-                            </h1>
-                            {statusBadge && (
-                                <span
-                                    className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadge.className}`}
-                                >
-                                    {statusBadge.label}
-                                </span>
+            <Card className="gap-0 overflow-hidden rounded-3xl py-0">
+                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-5 py-4">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <Avatar className="size-10">
+                            <AvatarFallback>{getInitials(otherName)}</AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <h1 className="truncate text-base font-bold tracking-[-0.015em] text-foreground sm:text-lg">
+                                    {otherName}
+                                </h1>
+                                {statusBadge && <Badge variant={statusBadge.badgeVariant}>{statusBadge.label}</Badge>}
+                            </div>
+                            {gig && (
+                                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                    Lowongan:{' '}
+                                    <Link
+                                        href={
+                                            user?.id === gig.employer_id
+                                                ? `/employer/gigs/${gig.id}`
+                                                : `/gigs/${gig.id}`
+                                        }
+                                        className="font-semibold text-primary hover:underline"
+                                    >
+                                        {gig.title}
+                                    </Link>
+                                </p>
                             )}
                         </div>
-                        {gig && (
-                            <p className="mt-0.5 text-xs text-stone-600">
-                                Lowongan:{' '}
-                                <Link
-                                    href={user?.id === gig.employer_id ? `/employer/gigs/${gig.id}` : `/gigs/${gig.id}`}
-                                    className="font-medium text-emerald-700 hover:underline"
-                                >
-                                    {gig.title}
-                                </Link>
-                            </p>
-                        )}
                     </div>
 
                     {app?.interview_schedule && (
-                        <div className="rounded-xl border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs text-violet-900">
-                            <span className="font-semibold">Interview:</span> {app.interview_schedule}
-                        </div>
+                        <Badge variant="highlight" className="max-w-full gap-1.5 py-1">
+                            <CalendarClock className="size-3.5 shrink-0" />
+                            <span className="truncate">Interview: {app.interview_schedule}</span>
+                        </Badge>
                     )}
                 </header>
 
@@ -239,7 +256,7 @@ export default function Show({ conversation, messages: initialMessages }: Props)
                     role="log"
                     aria-live="polite"
                     aria-label="Riwayat pesan"
-                    className="flex h-[26rem] flex-col gap-3 overflow-y-auto bg-stone-50/40 p-5"
+                    className="flex h-[26rem] flex-col gap-3 overflow-y-auto bg-surface p-5"
                 >
                     {messages.length > 0 ? (
                         messages.map((msg) => {
@@ -250,16 +267,18 @@ export default function Show({ conversation, messages: initialMessages }: Props)
                             });
 
                             return (
-                                <div key={msg.id} className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}>
-                                    <span className="mb-1 px-1 text-[11px] font-medium text-stone-500">
-                                        {isMine ? 'Kamu' : (msg.sender?.name ?? 'Lawan Bicara')} • {timeLabel}
+                                <div key={msg.id} className={cn('flex flex-col', isMine ? 'items-end' : 'items-start')}>
+                                    <span className="mb-1 px-1 text-[11px] font-medium text-muted-foreground">
+                                        {isMine ? 'Kamu' : (msg.sender?.name ?? 'Lawan Bicara')} &middot;{' '}
+                                        <span className="font-mono tabular-nums">{timeLabel}</span>
                                     </span>
                                     <div
-                                        className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line sm:max-w-[70%] ${
+                                        className={cn(
+                                            'max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line sm:max-w-[70%]',
                                             isMine
-                                                ? 'rounded-br-sm bg-emerald-600 text-white'
-                                                : 'rounded-bl-sm border border-stone-200 bg-white text-stone-900'
-                                        }`}
+                                                ? 'rounded-br-sm bg-primary text-primary-foreground shadow-xs'
+                                                : 'rounded-bl-sm bg-card text-foreground shadow-xs ring-1 ring-border/70',
+                                        )}
                                     >
                                         {msg.body}
                                     </div>
@@ -267,27 +286,27 @@ export default function Show({ conversation, messages: initialMessages }: Props)
                             );
                         })
                     ) : (
-                        <div className="my-auto text-center text-sm text-stone-500">
+                        <div className="my-auto text-center text-sm text-muted-foreground">
                             Belum ada pesan. Kirim sapaan pertama untuk mulai berdiskusi!
                         </div>
                     )}
 
                     {typingUser && (
                         <div className="flex flex-col items-start" role="status" aria-live="polite">
-                            <span className="mb-1 px-1 text-[11px] font-medium text-stone-500">
+                            <span className="mb-1 px-1 text-[11px] font-medium text-muted-foreground">
                                 {typingUser} sedang mengetik...
                             </span>
-                            <div className="inline-flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-stone-200 bg-white px-4 py-3 shadow-xs">
+                            <div className="inline-flex items-center gap-1.5 rounded-2xl rounded-bl-sm bg-card px-4 py-3 shadow-xs ring-1 ring-border/70">
                                 <span
-                                    className="typing-dot size-2 rounded-full bg-emerald-600"
+                                    className="typing-dot size-2 rounded-full bg-primary"
                                     style={{ animationDelay: '0ms' }}
                                 />
                                 <span
-                                    className="typing-dot size-2 rounded-full bg-emerald-600"
+                                    className="typing-dot size-2 rounded-full bg-primary"
                                     style={{ animationDelay: '150ms' }}
                                 />
                                 <span
-                                    className="typing-dot size-2 rounded-full bg-emerald-600"
+                                    className="typing-dot size-2 rounded-full bg-primary"
                                     style={{ animationDelay: '300ms' }}
                                 />
                             </div>
@@ -297,14 +316,14 @@ export default function Show({ conversation, messages: initialMessages }: Props)
                     <div ref={endRef} />
                 </div>
 
-                <div className="border-t border-stone-200 bg-white p-4">
+                <div className="border-t border-border bg-card p-4">
                     <Form
                         action={`/chat/${conversation.id}/messages`}
                         method="post"
                         resetOnSuccess={['body']}
                         onStart={handleStopTyping}
                         options={{ preserveScroll: true }}
-                        className="flex flex-col gap-2.5 sm:flex-row sm:items-end"
+                        className="flex flex-col gap-2.5 sm:flex-row sm:items-start"
                     >
                         {({ errors, processing }) => (
                             <>
@@ -312,7 +331,7 @@ export default function Show({ conversation, messages: initialMessages }: Props)
                                     <label htmlFor="chat-body" className="sr-only">
                                         Tulis pesan
                                     </label>
-                                    <input
+                                    <Input
                                         id="chat-body"
                                         name="body"
                                         type="text"
@@ -324,23 +343,22 @@ export default function Show({ conversation, messages: initialMessages }: Props)
                                         onBlur={handleStopTyping}
                                         placeholder="Tulis pesan untuk pemberi/pencari gig..."
                                         aria-invalid={Boolean(errors.body)}
-                                        className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-4 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                                        className="h-11 rounded-full px-4"
                                     />
-                                    {errors.body && <p className="text-xs text-rose-600">{errors.body}</p>}
+                                    {errors.body && (
+                                        <p className="px-2 text-xs font-medium text-destructive">{errors.body}</p>
+                                    )}
                                 </div>
 
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="min-h-12 shrink-0 cursor-pointer rounded-xl bg-emerald-600 px-6 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
-                                >
-                                    {processing ? 'Mengirim...' : 'Kirim Pesan'}
-                                </button>
+                                <Button type="submit" size="lg" disabled={processing} className="h-11 shrink-0">
+                                    <Send className="size-4" />
+                                    <span>{processing ? 'Mengirim...' : 'Kirim Pesan'}</span>
+                                </Button>
                             </>
                         )}
                     </Form>
                 </div>
-            </div>
+            </Card>
         </AppLayout>
     );
 }

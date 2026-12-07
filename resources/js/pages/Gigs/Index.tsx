@@ -1,8 +1,16 @@
-import { Link } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
+import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
-import GigCard from '../../components/GigCard';
-import AppLayout from '../../layouts/AppLayout';
-import type { ApplicationStatus, Category, Gig } from '../../types';
+import GigCard from '@/components/GigCard';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input, InputGroup } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AppLayout from '@/layouts/AppLayout';
+import type { ApplicationStatus, Category, Gig } from '@/types';
 
 interface Filters {
     q: string;
@@ -18,112 +26,132 @@ interface Props {
     appliedStatuses?: Record<string, ApplicationStatus>;
 }
 
+const ALL_VALUE = '__all__';
+
 export default function Index({ gigs, categories, filters, appliedStatuses = {} }: Props) {
+    const [category, setCategory] = useState(filters.category || ALL_VALUE);
+    const [workType, setWorkType] = useState(filters.work_type || ALL_VALUE);
+    const [payType, setPayType] = useState(filters.pay_type || ALL_VALUE);
+
+    useEffect(() => {
+        setCategory(filters.category || ALL_VALUE);
+        setWorkType(filters.work_type || ALL_VALUE);
+        setPayType(filters.pay_type || ALL_VALUE);
+    }, [filters.category, filters.work_type, filters.pay_type]);
+
     const hasActiveFilter = Boolean(filters.q || filters.category || filters.work_type || filters.pay_type);
 
     return (
         <AppLayout title="Cari Side Gig">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
+                    <h1 className="text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
                         Jelajahi Side Gig
                     </h1>
-                    <p className="mt-1 text-sm text-stone-600">
+                    <p className="mt-1 text-sm text-muted-foreground">
                         Temukan pekerjaan sambilan lokal maupun remote sesuai keahlian dan waktumu.
                     </p>
                 </div>
-                <span className="text-sm font-medium text-stone-600">{gigs.length} lowongan tersedia</span>
+                <Badge variant="soft" className="font-mono">
+                    {gigs.length} lowongan tersedia
+                </Badge>
             </div>
 
-            <search className="mt-6 block rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5">
-                <form action="/gigs" method="get" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                    <div className="space-y-1 lg:col-span-2">
-                        <label htmlFor="q" className="block text-xs font-medium text-stone-700">
-                            Kata kunci atau lokasi
-                        </label>
-                        <input
-                            id="q"
-                            name="q"
-                            type="search"
-                            spellCheck={false}
-                            enterKeyHint="search"
-                            defaultValue={filters.q}
-                            placeholder="Contoh: barista, desain, Kemang..."
-                            className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                        />
-                    </div>
+            <Card className="mt-6">
+                <CardContent>
+                    <search>
+                        <Form action="/gigs" method="get" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                            <div className="space-y-1.5 lg:col-span-2">
+                                <Label htmlFor="q" className="text-xs text-muted-foreground">
+                                    Kata kunci atau lokasi
+                                </Label>
+                                <InputGroup start={<Search />}>
+                                    <Input
+                                        id="q"
+                                        name="q"
+                                        type="search"
+                                        spellCheck={false}
+                                        enterKeyHint="search"
+                                        defaultValue={filters.q}
+                                        placeholder="Contoh: barista, desain, Kemang..."
+                                    />
+                                </InputGroup>
+                            </div>
 
-                    <div className="space-y-1">
-                        <label htmlFor="category" className="block text-xs font-medium text-stone-700">
-                            Kategori
-                        </label>
-                        <select
-                            id="category"
-                            name="category"
-                            defaultValue={filters.category}
-                            className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                        >
-                            <option value="">Semua Kategori</option>
-                            {categories.map((cat) => (
-                                <option key={cat.id} value={cat.slug}>
-                                    {cat.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                            <div className="space-y-1.5">
+                                <Label htmlFor="category-trigger" className="text-xs text-muted-foreground">
+                                    Kategori
+                                </Label>
+                                <input type="hidden" name="category" value={category === ALL_VALUE ? '' : category} />
+                                <Select value={category} onValueChange={setCategory}>
+                                    <SelectTrigger id="category-trigger">
+                                        <SelectValue placeholder="Semua Kategori" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value={ALL_VALUE}>Semua Kategori</SelectItem>
+                                        {categories.map((cat) => (
+                                            <SelectItem key={cat.id} value={cat.slug}>
+                                                {cat.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
 
-                    <div className="space-y-1">
-                        <label htmlFor="work_type" className="block text-xs font-medium text-stone-700">
-                            Tipe Kerja
-                        </label>
-                        <select
-                            id="work_type"
-                            name="work_type"
-                            defaultValue={filters.work_type}
-                            className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                        >
-                            <option value="">Semua Tipe</option>
-                            <option value="onsite">Di Lokasi (Onsite)</option>
-                            <option value="remote">Remote / Online</option>
-                            <option value="hybrid">Hybrid</option>
-                        </select>
-                    </div>
+                            <div className="space-y-1.5">
+                                <Label htmlFor="work-type-trigger" className="text-xs text-muted-foreground">
+                                    Tipe Kerja
+                                </Label>
+                                <input type="hidden" name="work_type" value={workType === ALL_VALUE ? '' : workType} />
+                                <Select value={workType} onValueChange={setWorkType}>
+                                    <SelectTrigger id="work-type-trigger">
+                                        <SelectValue placeholder="Semua Tipe" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value={ALL_VALUE}>Semua Tipe</SelectItem>
+                                        <SelectItem value="onsite">Di Lokasi (Onsite)</SelectItem>
+                                        <SelectItem value="remote">Remote / Online</SelectItem>
+                                        <SelectItem value="hybrid">Hybrid</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
 
-                    <div className="space-y-1">
-                        <label htmlFor="pay_type" className="block text-xs font-medium text-stone-700">
-                            Skema Bayaran
-                        </label>
-                        <select
-                            id="pay_type"
-                            name="pay_type"
-                            defaultValue={filters.pay_type}
-                            className="min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                        >
-                            <option value="">Semua Skema</option>
-                            <option value="hourly">Per Jam</option>
-                            <option value="daily">Per Hari</option>
-                            <option value="fixed">Borongan / Proyek</option>
-                        </select>
-                    </div>
+                            <div className="space-y-1.5">
+                                <Label htmlFor="pay-type-trigger" className="text-xs text-muted-foreground">
+                                    Skema Bayaran
+                                </Label>
+                                <input type="hidden" name="pay_type" value={payType === ALL_VALUE ? '' : payType} />
+                                <Select value={payType} onValueChange={setPayType}>
+                                    <SelectTrigger id="pay-type-trigger">
+                                        <SelectValue placeholder="Semua Skema" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value={ALL_VALUE}>Semua Skema</SelectItem>
+                                        <SelectItem value="hourly">Per Jam</SelectItem>
+                                        <SelectItem value="daily">Per Hari</SelectItem>
+                                        <SelectItem value="fixed">Borongan / Proyek</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
 
-                    <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-5">
-                        <button
-                            type="submit"
-                            className="min-h-11 cursor-pointer rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white transition hover:bg-emerald-700"
-                        >
-                            Terapkan Filter
-                        </button>
-                        {hasActiveFilter && (
-                            <Link
-                                href="/gigs"
-                                className="inline-flex min-h-11 items-center rounded-xl border border-stone-300 px-4 text-sm font-medium text-stone-700 hover:bg-stone-50"
-                            >
-                                Reset
-                            </Link>
-                        )}
-                    </div>
-                </form>
-            </search>
+                            <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-5">
+                                <Button type="submit">
+                                    <SlidersHorizontal className="size-4" />
+                                    <span>Terapkan Filter</span>
+                                </Button>
+                                {hasActiveFilter && (
+                                    <Button asChild variant="outline">
+                                        <Link href="/gigs">
+                                            <RotateCcw className="size-4" />
+                                            <span>Reset</span>
+                                        </Link>
+                                    </Button>
+                                )}
+                            </div>
+                        </Form>
+                    </search>
+                </CardContent>
+            </Card>
 
             {gigs.length > 0 ? (
                 <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -132,22 +160,21 @@ export default function Index({ gigs, categories, filters, appliedStatuses = {} 
                     ))}
                 </div>
             ) : (
-                <div className="mt-8 rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
-                    <p className="text-base font-medium text-stone-800">
-                        Belum ada lowongan yang cocok dengan filter tersebut.
-                    </p>
-                    <p className="mt-1 text-sm text-stone-500">
-                        Coba ubah kata kunci atau reset filter untuk melihat semua side gig.
-                    </p>
-                    {hasActiveFilter && (
-                        <Link
-                            href="/gigs"
-                            className="mt-4 inline-flex rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
-                        >
-                            Tampilkan Semua Lowongan
-                        </Link>
-                    )}
-                </div>
+                <Card variant="inset" className="mt-8 items-center py-12 text-center">
+                    <CardContent className="flex flex-col items-center gap-2">
+                        <p className="text-base font-semibold text-foreground">
+                            Belum ada lowongan yang cocok dengan filter tersebut.
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                            Coba ubah kata kunci atau reset filter untuk melihat semua side gig.
+                        </p>
+                        {hasActiveFilter && (
+                            <Button asChild className="mt-3">
+                                <Link href="/gigs">Tampilkan Semua Lowongan</Link>
+                            </Button>
+                        )}
+                    </CardContent>
+                </Card>
             )}
         </AppLayout>
     );

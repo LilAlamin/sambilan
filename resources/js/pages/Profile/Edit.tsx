@@ -1,120 +1,189 @@
 import { Form } from '@inertiajs/react';
+import { MapPin, Phone, Save, Sparkles, User as UserIcon } from 'lucide-react';
+import { useState } from 'react';
 
-import AppLayout from '../../layouts/AppLayout';
-import type { User } from '../../types';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge, StatusDot } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input, InputGroup } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/AppLayout';
+import type { User } from '@/types';
 
 interface Props {
     profile: User;
 }
 
+function getInitials(name: string): string {
+    return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join('');
+}
+
 export default function Edit({ profile }: Props) {
+    const [skillsText, setSkillsText] = useState(profile.skills ?? '');
+    const skillTags = skillsText
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
+
     return (
         <AppLayout title="Profil Saya">
-            <div className="mx-auto max-w-2xl rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8">
-                <h1 className="text-2xl font-semibold text-stone-900">Profil &amp; Keahlian</h1>
-                <p className="mt-1 text-sm text-stone-600">
-                    Data ini dilihat oleh Pemberi Gig saat kamu melamar, maupun oleh Pelamar saat kamu memasang
-                    lowongan.
-                </p>
-
-                <Form action="/profile" method="patch" className="mt-6 space-y-5">
-                    {({ errors, processing }) => (
-                        <>
-                            <div className="space-y-1.5">
-                                <label htmlFor="name" className="block text-sm font-medium text-stone-800">
-                                    Nama Lengkap / Nama Usaha <span aria-hidden="true">*</span>
-                                </label>
-                                <input
-                                    id="name"
-                                    name="name"
-                                    type="text"
-                                    autoComplete="name"
-                                    required
-                                    defaultValue={profile.name}
-                                    aria-invalid={Boolean(errors.name)}
-                                    className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                                />
-                                {errors.name && <p className="text-sm text-rose-600">{errors.name}</p>}
-                            </div>
-
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                <div className="space-y-1.5">
-                                    <label htmlFor="phone" className="block text-sm font-medium text-stone-800">
-                                        No. WhatsApp / Telepon
-                                    </label>
-                                    <input
-                                        id="phone"
-                                        name="phone"
-                                        type="tel"
-                                        autoComplete="tel"
-                                        defaultValue={profile.phone ?? ''}
-                                        placeholder="0812xxxxxxxx"
-                                        aria-invalid={Boolean(errors.phone)}
-                                        className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
+            <Card className="mx-auto max-w-2xl rounded-3xl p-1 sm:p-3">
+                <CardHeader className="gap-4">
+                    <div className="flex flex-wrap items-center gap-4">
+                        <Avatar className="size-14">
+                            <AvatarFallback className="text-base">{getInitials(profile.name)}</AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <CardTitle className="text-2xl font-bold tracking-[-0.03em]">
+                                    Profil &amp; Keahlian
+                                </CardTitle>
+                                <Badge variant={profile.active_mode === 'employer' ? 'highlight' : 'soft'}>
+                                    <StatusDot
+                                        tone={profile.active_mode === 'employer' ? 'highlight' : 'brand'}
+                                        className={
+                                            profile.active_mode === 'employer' ? 'bg-highlight-foreground' : undefined
+                                        }
                                     />
-                                    {errors.phone && <p className="text-sm text-rose-600">{errors.phone}</p>}
+                                    {profile.active_mode === 'employer' ? 'Mode Pemberi Gig' : 'Mode Pencari Gig'}
+                                </Badge>
+                            </div>
+                            <CardDescription>{profile.email}</CardDescription>
+                        </div>
+                    </div>
+
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                        Data ini dilihat oleh Pemberi Gig saat kamu melamar, maupun oleh Pelamar saat kamu memasang
+                        lowongan.
+                    </p>
+                </CardHeader>
+
+                <CardContent className="space-y-6">
+                    <Separator />
+
+                    <Form action="/profile" method="patch" className="space-y-5">
+                        {({ errors, processing }) => (
+                            <>
+                                <div className="space-y-2">
+                                    <Label htmlFor="name">
+                                        Nama Lengkap / Nama Usaha <span aria-hidden="true">*</span>
+                                    </Label>
+                                    <InputGroup start={<UserIcon />}>
+                                        <Input
+                                            id="name"
+                                            name="name"
+                                            type="text"
+                                            autoComplete="name"
+                                            required
+                                            defaultValue={profile.name}
+                                            aria-invalid={Boolean(errors.name)}
+                                            className="h-11"
+                                        />
+                                    </InputGroup>
+                                    {errors.name && (
+                                        <p className="text-xs font-medium text-destructive">{errors.name}</p>
+                                    )}
                                 </div>
 
-                                <div className="space-y-1.5">
-                                    <label htmlFor="location" className="block text-sm font-medium text-stone-800">
-                                        Kota / Domisili
-                                    </label>
-                                    <input
-                                        id="location"
-                                        name="location"
-                                        type="text"
-                                        defaultValue={profile.location ?? ''}
-                                        placeholder="Contoh: Bandung"
-                                        aria-invalid={Boolean(errors.location)}
-                                        className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                                    />
-                                    {errors.location && <p className="text-sm text-rose-600">{errors.location}</p>}
+                                <div className="grid gap-5 sm:grid-cols-2">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="phone">No. WhatsApp / Telepon</Label>
+                                        <InputGroup start={<Phone />}>
+                                            <Input
+                                                id="phone"
+                                                name="phone"
+                                                type="tel"
+                                                autoComplete="tel"
+                                                defaultValue={profile.phone ?? ''}
+                                                placeholder="0812xxxxxxxx"
+                                                aria-invalid={Boolean(errors.phone)}
+                                                className="h-11 font-mono tabular-nums"
+                                            />
+                                        </InputGroup>
+                                        {errors.phone && (
+                                            <p className="text-xs font-medium text-destructive">{errors.phone}</p>
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label htmlFor="location">Kota / Domisili</Label>
+                                        <InputGroup start={<MapPin />}>
+                                            <Input
+                                                id="location"
+                                                name="location"
+                                                type="text"
+                                                defaultValue={profile.location ?? ''}
+                                                placeholder="Contoh: Bandung"
+                                                aria-invalid={Boolean(errors.location)}
+                                                className="h-11"
+                                            />
+                                        </InputGroup>
+                                        {errors.location && (
+                                            <p className="text-xs font-medium text-destructive">{errors.location}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div className="space-y-1.5">
-                                <label htmlFor="skills" className="block text-sm font-medium text-stone-800">
-                                    Keahlian / Pengalaman (pisahkan dengan koma)
-                                </label>
-                                <input
-                                    id="skills"
-                                    name="skills"
-                                    type="text"
-                                    defaultValue={profile.skills ?? ''}
-                                    placeholder="Contoh: Barista, Event Crew, Canva, Excel"
-                                    aria-invalid={Boolean(errors.skills)}
-                                    className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                                />
-                                {errors.skills && <p className="text-sm text-rose-600">{errors.skills}</p>}
-                            </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="skills">Keahlian / Pengalaman (pisahkan dengan koma)</Label>
+                                    <InputGroup start={<Sparkles />}>
+                                        <Input
+                                            id="skills"
+                                            name="skills"
+                                            type="text"
+                                            value={skillsText}
+                                            onChange={(e) => setSkillsText(e.target.value)}
+                                            placeholder="Contoh: Barista, Event Crew, Canva, Excel"
+                                            aria-invalid={Boolean(errors.skills)}
+                                            className="h-11"
+                                        />
+                                    </InputGroup>
+                                    {skillTags.length > 0 && (
+                                        <div className="flex flex-wrap gap-1.5 pt-1">
+                                            {skillTags.map((tag) => (
+                                                <Badge key={tag} variant="soft">
+                                                    {tag}
+                                                </Badge>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {errors.skills && (
+                                        <p className="text-xs font-medium text-destructive">{errors.skills}</p>
+                                    )}
+                                </div>
 
-                            <div className="space-y-1.5">
-                                <label htmlFor="bio" className="block text-sm font-medium text-stone-800">
-                                    Bio Singkat
-                                </label>
-                                <textarea
-                                    id="bio"
-                                    name="bio"
-                                    rows={4}
-                                    defaultValue={profile.bio ?? ''}
-                                    placeholder="Ceritakan singkat tentang dirimu, usaha, atau ketersediaan waktumu..."
-                                    aria-invalid={Boolean(errors.bio)}
-                                    className="w-full rounded-xl border border-stone-300 bg-white p-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                                />
-                                {errors.bio && <p className="text-sm text-rose-600">{errors.bio}</p>}
-                            </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="bio">Bio Singkat</Label>
+                                    <Textarea
+                                        id="bio"
+                                        name="bio"
+                                        rows={4}
+                                        defaultValue={profile.bio ?? ''}
+                                        placeholder="Ceritakan singkat tentang dirimu, usaha, atau ketersediaan waktumu..."
+                                        aria-invalid={Boolean(errors.bio)}
+                                    />
+                                    {errors.bio && <p className="text-xs font-medium text-destructive">{errors.bio}</p>}
+                                </div>
 
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="min-h-12 cursor-pointer rounded-xl bg-emerald-600 px-6 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
-                            >
-                                {processing ? 'Menyimpan...' : 'Simpan Profil'}
-                            </button>
-                        </>
-                    )}
-                </Form>
-            </div>
+                                <div className="pt-1">
+                                    <Button type="submit" size="lg" disabled={processing}>
+                                        <Save className="size-4" />
+                                        <span>{processing ? 'Menyimpan...' : 'Simpan Profil'}</span>
+                                    </Button>
+                                </div>
+                            </>
+                        )}
+                    </Form>
+                </CardContent>
+            </Card>
         </AppLayout>
     );
 }

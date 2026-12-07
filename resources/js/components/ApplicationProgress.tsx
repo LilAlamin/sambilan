@@ -1,4 +1,9 @@
-import type { ApplicationStatus, GigApplication } from '../types';
+import { CalendarClock, Check, CheckCircle2, Info, MapPin, X, XCircle } from 'lucide-react';
+
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
+import type { ApplicationStatus, GigApplication } from '@/types';
 
 interface ApplicationProgressProps {
     application: GigApplication;
@@ -39,51 +44,45 @@ export default function ApplicationProgress({ application, compact = false }: Ap
         },
     ];
 
-    const barColor = isRejected
-        ? 'bg-rose-500'
-        : isAccepted
-          ? 'bg-emerald-500'
-          : status === 'interview'
-            ? 'bg-violet-600'
-            : 'bg-emerald-500';
+    const progressTone: 'primary' | 'highlight' | 'ink' = isRejected
+        ? 'ink'
+        : status === 'interview'
+          ? 'highlight'
+          : 'primary';
 
     return (
         <div className="space-y-4">
-            <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-stone-700">Progress Lamaran</span>
+            <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
+                        Progress Lamaran
+                    </span>
                     <span
-                        className={`font-semibold ${
+                        className={cn(
+                            'font-semibold tabular-nums',
                             isRejected
-                                ? 'text-rose-700'
+                                ? 'text-destructive'
                                 : isAccepted
-                                  ? 'text-emerald-700'
+                                  ? 'text-primary'
                                   : status === 'interview'
-                                    ? 'text-violet-700'
-                                    : 'text-stone-600'
-                        }`}
+                                    ? 'text-highlight'
+                                    : 'text-foreground',
+                        )}
                     >
                         {isRejected
-                            ? 'Proses Selesai • Belum Lolos'
+                            ? 'Proses Selesai · Belum Lolos'
                             : isAccepted
-                              ? '100% • Selamat, Diterima!'
+                              ? '100% · Selamat, Diterima!'
                               : `Tahap ${currentIdx + 1} dari 4 (${percent}%)`}
                     </span>
                 </div>
 
-                <div
-                    role="progressbar"
+                <Progress
+                    value={percent}
+                    tone={progressTone}
                     aria-label="Progress lamaran"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={percent}
-                    className="h-2 w-full overflow-hidden rounded-full bg-stone-200"
-                >
-                    <div
-                        className={`h-full rounded-full transition-all duration-500 ${barColor}`}
-                        style={{ width: `${percent}%` }}
-                    />
-                </div>
+                    className={isRejected ? '[&>[data-slot=progress-indicator]]:bg-destructive' : undefined}
+                />
 
                 <ol aria-label="Tahapan lamaran" className="grid grid-cols-4 gap-2 pt-1">
                     {steps.map((step, idx) => {
@@ -91,24 +90,22 @@ export default function ApplicationProgress({ application, compact = false }: Ap
                         const active = idx === currentIdx;
                         const failed = idx === 3 && isRejected;
 
-                        let dotClass = 'border-stone-300 bg-white text-stone-400';
-                        let labelClass = 'text-stone-400';
+                        let dotClass = 'border-border bg-card text-muted-foreground';
+                        let labelClass = 'text-muted-foreground';
 
                         if (failed) {
-                            dotClass = 'border-rose-500 bg-rose-500 text-white';
-                            labelClass = 'font-semibold text-rose-700';
+                            dotClass = 'border-destructive bg-destructive text-destructive-foreground';
+                            labelClass = 'font-semibold text-destructive';
                         } else if (done) {
-                            dotClass = 'border-emerald-600 bg-emerald-600 text-white';
-                            labelClass = 'font-medium text-emerald-800';
+                            dotClass = 'border-primary bg-primary text-primary-foreground';
+                            labelClass = 'font-medium text-foreground';
                         } else if (active) {
                             dotClass =
                                 status === 'interview'
-                                    ? 'border-violet-600 bg-violet-600 text-white ring-4 ring-violet-100'
-                                    : 'border-emerald-600 bg-emerald-600 text-white ring-4 ring-emerald-100';
+                                    ? 'border-highlight bg-highlight text-highlight-foreground ring-4 ring-highlight/20'
+                                    : 'border-primary bg-primary text-primary-foreground ring-4 ring-primary/20';
                             labelClass =
-                                status === 'interview'
-                                    ? 'font-semibold text-violet-800'
-                                    : 'font-semibold text-emerald-800';
+                                status === 'interview' ? 'font-semibold text-highlight' : 'font-semibold text-primary';
                         }
 
                         return (
@@ -118,11 +115,20 @@ export default function ApplicationProgress({ application, compact = false }: Ap
                                 className="flex flex-col items-center text-center"
                             >
                                 <span
-                                    className={`inline-flex size-7 items-center justify-center rounded-full border text-xs font-bold transition ${dotClass}`}
+                                    className={cn(
+                                        'inline-flex size-7 items-center justify-center rounded-full border font-mono text-xs font-bold transition-colors',
+                                        dotClass,
+                                    )}
                                 >
-                                    {failed ? '✕' : done ? '✓' : idx + 1}
+                                    {failed ? (
+                                        <X className="size-3.5" />
+                                    ) : done ? (
+                                        <Check className="size-3.5" />
+                                    ) : (
+                                        idx + 1
+                                    )}
                                 </span>
-                                <span className={`mt-1.5 text-[11px] leading-tight sm:text-xs ${labelClass}`}>
+                                <span className={cn('mt-1.5 text-[11px] leading-tight sm:text-xs', labelClass)}>
                                     {compact ? step.short : step.label}
                                 </span>
                             </li>
@@ -132,60 +138,64 @@ export default function ApplicationProgress({ application, compact = false }: Ap
             </div>
 
             {status === 'interview' && (
-                <div className="rounded-xl border border-violet-200 bg-violet-50/90 p-4 text-sm text-violet-950">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-violet-700">Undangan Interview</p>
-                    <dl className="mt-2 space-y-1.5 text-sm">
-                        <div>
-                            <dt className="inline font-medium text-violet-900">Jadwal: </dt>
-                            <dd className="inline text-violet-800">
-                                {application.interview_schedule ?? 'Menunggu konfirmasi jadwal dari pemberi gig'}
-                            </dd>
-                        </div>
-                        {application.interview_location && (
+                <Alert variant="highlight">
+                    <CalendarClock />
+                    <AlertTitle>Undangan Interview</AlertTitle>
+                    <AlertDescription className="w-full space-y-2">
+                        <dl className="space-y-1 text-sm">
                             <div>
-                                <dt className="inline font-medium text-violet-900">Lokasi / Link: </dt>
-                                <dd className="inline break-words text-violet-800">{application.interview_location}</dd>
+                                <dt className="inline font-semibold text-foreground">Jadwal: </dt>
+                                <dd className="inline text-muted-foreground">
+                                    {application.interview_schedule ?? 'Menunggu konfirmasi jadwal dari pemberi gig'}
+                                </dd>
                             </div>
+                            {application.interview_location && (
+                                <div className="flex items-start gap-1.5">
+                                    <MapPin className="mt-0.5 size-3.5 shrink-0 text-highlight" />
+                                    <dd className="break-words text-muted-foreground">
+                                        {application.interview_location}
+                                    </dd>
+                                </div>
+                            )}
+                        </dl>
+                        {application.employer_note && (
+                            <p className="w-full rounded-lg bg-card/90 p-2.5 text-xs leading-relaxed text-foreground ring-1 ring-border/70">
+                                <span className="font-semibold">Catatan Pemberi Gig: </span>
+                                {application.employer_note}
+                            </p>
                         )}
-                    </dl>
-                    {application.employer_note && (
-                        <p className="mt-2.5 rounded-lg bg-white/80 p-2.5 text-xs leading-relaxed text-violet-900">
-                            <span className="font-semibold">Catatan Pemberi Gig: </span>
-                            {application.employer_note}
-                        </p>
-                    )}
-                </div>
+                    </AlertDescription>
+                </Alert>
             )}
 
             {isAccepted && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
-                    <p className="font-semibold text-emerald-900">Selamat! Lamaranmu diterima oleh Pemberi Gig.</p>
-                    {application.employer_note ? (
-                        <p className="mt-1.5 text-xs leading-relaxed text-emerald-800">{application.employer_note}</p>
-                    ) : (
-                        <p className="mt-1 text-xs text-emerald-800">
-                            Pemberi gig akan segera menghubungimu untuk briefing dan mulai kerja.
-                        </p>
-                    )}
-                </div>
+                <Alert variant="soft">
+                    <CheckCircle2 />
+                    <AlertTitle>Selamat! Lamaranmu diterima oleh Pemberi Gig.</AlertTitle>
+                    <AlertDescription>
+                        {application.employer_note
+                            ? application.employer_note
+                            : 'Pemberi gig akan segera menghubungimu untuk briefing dan mulai kerja.'}
+                    </AlertDescription>
+                </Alert>
             )}
 
             {isRejected && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-950">
-                    <p className="font-semibold text-rose-900">Lamaran belum lolos untuk posisi ini.</p>
+                <Alert variant="destructive">
+                    <XCircle />
+                    <AlertTitle>Lamaran belum lolos untuk posisi ini.</AlertTitle>
                     {application.employer_note && (
-                        <p className="mt-1.5 text-xs leading-relaxed text-rose-800">
-                            Catatan: {application.employer_note}
-                        </p>
+                        <AlertDescription>Catatan: {application.employer_note}</AlertDescription>
                     )}
-                </div>
+                </Alert>
             )}
 
             {!isAccepted && !isRejected && status !== 'interview' && application.employer_note && (
-                <div className="rounded-xl border border-sky-200 bg-sky-50 p-3.5 text-xs text-sky-900">
-                    <span className="font-semibold">Catatan Pemberi Gig: </span>
-                    {application.employer_note}
-                </div>
+                <Alert variant="default">
+                    <Info />
+                    <AlertTitle>Catatan Pemberi Gig</AlertTitle>
+                    <AlertDescription>{application.employer_note}</AlertDescription>
+                </Alert>
             )}
         </div>
     );

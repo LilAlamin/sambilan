@@ -1,7 +1,26 @@
 import { Form, Link, usePage } from '@inertiajs/react';
+import { ArrowLeft, ArrowRight, CalendarClock, MapPin, MessageSquare, Send, Trash2, Users } from 'lucide-react';
 
-import ApplicationProgress from '../../components/ApplicationProgress';
-import AppLayout from '../../layouts/AppLayout';
+import ApplicationProgress from '@/components/ApplicationProgress';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge, StatusDot } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { Input, InputGroup } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/AppLayout';
 import {
     applicationStatusMeta,
     formatBudget,
@@ -11,11 +30,20 @@ import {
     gigStatusMeta,
     type SharedProps,
     workTypeLabels,
-} from '../../types';
+} from '@/types';
 
 interface Props {
     gig: Gig;
     myApplication: GigApplication | null;
+}
+
+function getInitials(name: string): string {
+    return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join('');
 }
 
 export default function Show({ gig, myApplication }: Props) {
@@ -23,277 +51,356 @@ export default function Show({ gig, myApplication }: Props) {
     const user = auth?.user ?? null;
     const isOwner = user?.id === gig.employer_id;
     const statusBadge = gigStatusMeta[gig.status];
+    const myAppMeta = myApplication ? applicationStatusMeta[myApplication.status] : null;
 
     return (
         <AppLayout title={gig.title}>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-                <Link href="/gigs" className="text-sm font-medium text-emerald-700 hover:underline">
-                    ← Kembali ke daftar side gig
-                </Link>
-                {myApplication && (
-                    <Link
-                        href="/applications"
-                        className="text-sm font-medium text-stone-600 hover:text-emerald-700 hover:underline"
-                    >
-                        Buka semua lamaran saya →
+                <Button asChild variant="ghost" size="sm" className="-ml-2">
+                    <Link href="/gigs">
+                        <ArrowLeft className="size-4" />
+                        <span>Kembali ke daftar side gig</span>
                     </Link>
+                </Button>
+                {myApplication && (
+                    <Button asChild variant="link" size="sm">
+                        <Link href="/applications">
+                            <span>Buka semua lamaran saya</span>
+                            <ArrowRight className="size-3.5" />
+                        </Link>
+                    </Button>
                 )}
             </div>
 
-            {user && !isOwner && myApplication && (
-                <section className="mb-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs">
-                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h2 className="text-lg font-semibold text-stone-900">Status Lamaranmu di Lowongan Ini</h2>
-                            <p className="text-xs text-stone-500">
-                                Pantau tahapan seleksi dari terkirim, interview, hingga hasil akhir.
-                            </p>
-                        </div>
-                        <span
-                            className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                                applicationStatusMeta[myApplication.status].className
-                            }`}
-                        >
-                            {applicationStatusMeta[myApplication.status].label}
-                        </span>
-                    </div>
-
-                    <ApplicationProgress application={myApplication} />
-                </section>
+            {user && !isOwner && myApplication && myAppMeta && (
+                <Card className="mb-6">
+                    <CardHeader>
+                        <CardTitle className="text-lg">Status Lamaranmu di Lowongan Ini</CardTitle>
+                        <CardDescription>
+                            Pantau tahapan seleksi dari terkirim, interview, hingga hasil akhir.
+                        </CardDescription>
+                        <CardAction>
+                            <Badge variant={myAppMeta.badgeVariant}>{myAppMeta.label}</Badge>
+                        </CardAction>
+                    </CardHeader>
+                    <CardContent>
+                        <ApplicationProgress application={myApplication} />
+                    </CardContent>
+                </Card>
             )}
 
-            <div className="grid gap-8 lg:grid-cols-3">
-                <article className="space-y-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-xs lg:col-span-2 sm:p-8">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-700">
-                            {gig.category?.name ?? 'Umum'}
-                        </span>
-                        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-                            {workTypeLabels[gig.work_type]}
-                        </span>
-                        <span className={`rounded-full border px-3 py-1 text-xs font-medium ${statusBadge.className}`}>
-                            {statusBadge.label}
-                        </span>
-                    </div>
+            <div className="grid gap-6 lg:grid-cols-3">
+                <Card className="gap-6 lg:col-span-2">
+                    <CardHeader className="gap-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="secondary">{gig.category?.name ?? 'Umum'}</Badge>
+                            <Badge variant="soft">{workTypeLabels[gig.work_type]}</Badge>
+                            <Badge variant={statusBadge.badgeVariant}>
+                                <StatusDot
+                                    tone={
+                                        gig.status === 'open'
+                                            ? 'brand'
+                                            : gig.status === 'closed'
+                                              ? 'destructive'
+                                              : 'muted'
+                                    }
+                                />
+                                {statusBadge.label}
+                            </Badge>
+                        </div>
 
-                    <div>
-                        <h1 className="text-2xl font-semibold text-stone-900 sm:text-3xl">{gig.title}</h1>
-                        <p className="mt-2 text-xl font-semibold text-emerald-700">
-                            {formatBudget(gig.budget_min, gig.budget_max, gig.pay_type)}
-                        </p>
-                    </div>
-
-                    <dl className="grid gap-4 rounded-xl bg-stone-50 p-4 text-sm sm:grid-cols-3">
                         <div>
-                            <dt className="text-xs text-stone-500">Lokasi</dt>
-                            <dd className="mt-0.5 font-medium text-stone-900">
-                                {gig.location ?? 'Remote (di mana saja)'}
-                            </dd>
+                            <h1 className="text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
+                                {gig.title}
+                            </h1>
+                            <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-primary sm:text-xl">
+                                {formatBudget(gig.budget_min, gig.budget_max, gig.pay_type)}
+                            </p>
                         </div>
-                        <div>
-                            <dt className="text-xs text-stone-500">Jadwal / Tenggat</dt>
-                            <dd className="mt-0.5 font-medium text-stone-900">
-                                {gig.schedule_note ?? 'Fleksibel / sesuai kesepakatan'}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-xs text-stone-500">Kuota &amp; Pelamar</dt>
-                            <dd className="mt-0.5 font-medium text-stone-900">
-                                {gig.slots} orang • {gig.applications_count ?? 0} pelamar
-                            </dd>
-                        </div>
-                    </dl>
+                    </CardHeader>
 
-                    <div>
-                        <h2 className="text-base font-semibold text-stone-900">Deskripsi Pekerjaan</h2>
-                        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-stone-700">
-                            {gig.description}
-                        </p>
-                    </div>
+                    <CardContent className="space-y-6">
+                        <dl className="grid gap-4 rounded-2xl bg-surface p-4 text-sm ring-1 ring-border/70 sm:grid-cols-3">
+                            <div className="space-y-1">
+                                <dt className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
+                                    <MapPin className="size-3.5 text-primary" />
+                                    Lokasi
+                                </dt>
+                                <dd className="font-medium text-foreground">
+                                    {gig.location ?? 'Remote (di mana saja)'}
+                                </dd>
+                            </div>
+                            <div className="space-y-1">
+                                <dt className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
+                                    <CalendarClock className="size-3.5 text-primary" />
+                                    Jadwal / Tenggat
+                                </dt>
+                                <dd className="font-medium text-foreground">
+                                    {gig.schedule_note ?? 'Fleksibel / sesuai kesepakatan'}
+                                </dd>
+                            </div>
+                            <div className="space-y-1">
+                                <dt className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
+                                    <Users className="size-3.5 text-primary" />
+                                    Kuota &amp; Pelamar
+                                </dt>
+                                <dd className="font-mono font-medium tabular-nums text-foreground">
+                                    {gig.slots} orang &middot; {gig.applications_count ?? 0} pelamar
+                                </dd>
+                            </div>
+                        </dl>
 
-                    {gig.employer && (
-                        <div className="border-t border-stone-200 pt-5">
-                            <h2 className="text-sm font-semibold text-stone-900">Tentang Pemberi Gig</h2>
-                            <p className="mt-1 text-sm font-medium text-stone-800">{gig.employer.name}</p>
-                            {gig.employer.location && <p className="text-xs text-stone-500">{gig.employer.location}</p>}
-                            {gig.employer.bio && <p className="mt-2 text-sm text-stone-600">{gig.employer.bio}</p>}
+                        <div className="space-y-2">
+                            <h2 className="text-base font-semibold text-foreground">Deskripsi Pekerjaan</h2>
+                            <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+                                {gig.description}
+                            </p>
                         </div>
-                    )}
-                </article>
+
+                        {gig.employer && (
+                            <>
+                                <Separator />
+                                <div className="flex items-start gap-3.5">
+                                    <Avatar className="size-10">
+                                        <AvatarFallback>{getInitials(gig.employer.name)}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="space-y-1">
+                                        <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
+                                            Tentang Pemberi Gig
+                                        </p>
+                                        <p className="text-sm font-semibold text-foreground">{gig.employer.name}</p>
+                                        {gig.employer.location && (
+                                            <p className="text-xs text-muted-foreground">{gig.employer.location}</p>
+                                        )}
+                                        {gig.employer.bio && (
+                                            <p className="pt-1 text-sm leading-relaxed text-muted-foreground">
+                                                {gig.employer.bio}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </>
+                        )}
+                    </CardContent>
+                </Card>
 
                 <aside className="space-y-4">
-                    <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs">
+                    <Card>
                         {!user && (
-                            <div className="space-y-4">
-                                <h2 className="text-lg font-semibold text-stone-900">Tertarik dengan gig ini?</h2>
-                                <p className="text-sm text-stone-600">
-                                    Masuk atau daftar akun Sambilan untuk langsung mengirim lamaran singkat.
-                                </p>
-                                <div className="flex flex-col gap-2.5">
-                                    <Link
-                                        href="/login"
-                                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
-                                    >
-                                        Masuk untuk Melamar
-                                    </Link>
-                                    <Link
-                                        href="/register"
-                                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-300 px-4 text-sm font-medium text-stone-800 hover:bg-stone-50"
-                                    >
-                                        Daftar Akun Baru
-                                    </Link>
-                                </div>
-                            </div>
+                            <>
+                                <CardHeader>
+                                    <CardTitle className="text-lg">Tertarik dengan gig ini?</CardTitle>
+                                    <CardDescription>
+                                        Masuk atau daftar akun Sambilan untuk langsung mengirim lamaran singkat.
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent className="flex flex-col gap-2.5">
+                                    <Button asChild size="lg" className="w-full">
+                                        <Link href="/login">Masuk untuk Melamar</Link>
+                                    </Button>
+                                    <Button asChild variant="outline" size="lg" className="w-full">
+                                        <Link href="/register">Daftar Akun Baru</Link>
+                                    </Button>
+                                </CardContent>
+                            </>
                         )}
 
                         {user && isOwner && (
-                            <div className="space-y-4">
-                                <h2 className="text-lg font-semibold text-stone-900">Ini Lowonganmu</h2>
-                                <p className="text-sm text-stone-600">
-                                    Kelola detail lowongan atau tinjau kandidat yang sudah melamar dari dashboard
-                                    Pemberi Gig.
-                                </p>
-                                <Link
-                                    href={`/employer/gigs/${gig.id}`}
-                                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700"
-                                >
-                                    Kelola &amp; Lihat Pelamar
-                                </Link>
-                            </div>
+                            <>
+                                <CardHeader>
+                                    <CardTitle className="text-lg">Ini Lowonganmu</CardTitle>
+                                    <CardDescription>
+                                        Kelola detail lowongan atau tinjau kandidat yang sudah melamar dari workspace
+                                        Pemberi Gig.
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <Button asChild variant="ink" size="lg" className="w-full">
+                                        <Link href={`/employer/gigs/${gig.id}`}>
+                                            <span>Kelola &amp; Lihat Pelamar</span>
+                                            <ArrowRight className="size-4" />
+                                        </Link>
+                                    </Button>
+                                </CardContent>
+                            </>
                         )}
 
                         {user && !isOwner && myApplication && (
-                            <div className="space-y-4">
-                                <h2 className="text-lg font-semibold text-stone-900">Ringkasan Lamaranmu</h2>
-
-                                <div className="rounded-xl bg-stone-50 p-3.5 text-sm text-stone-700">
-                                    <p className="text-xs font-medium text-stone-500">Pesan yang kamu kirim:</p>
-                                    <p className="mt-1 whitespace-pre-line">{myApplication.cover_note}</p>
-                                    {myApplication.proposed_pay && (
-                                        <p className="mt-2 text-xs font-medium text-emerald-700">
-                                            Tawaran bayaran: {formatIDR(myApplication.proposed_pay)}
+                            <>
+                                <CardHeader>
+                                    <CardTitle className="text-lg">Ringkasan Lamaranmu</CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                    <div className="rounded-xl bg-surface p-3.5 text-sm ring-1 ring-border/70">
+                                        <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
+                                            Pesan yang kamu kirim
                                         </p>
-                                    )}
-                                </div>
-
-                                <div className="flex flex-col gap-2">
-                                    <Form action={`/applications/${myApplication.id}/chat`} method="post">
-                                        {({ processing }) => (
-                                            <button
-                                                type="submit"
-                                                disabled={processing}
-                                                className="min-h-11 w-full cursor-pointer rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-                                            >
-                                                {processing ? 'Membuka Chat...' : 'Chat Pemberi Gig'}
-                                            </button>
+                                        <p className="mt-1.5 whitespace-pre-line text-foreground">
+                                            {myApplication.cover_note}
+                                        </p>
+                                        {myApplication.proposed_pay && (
+                                            <p className="mt-2 font-mono text-xs font-semibold tabular-nums text-primary">
+                                                Tawaran bayaran: {formatIDR(myApplication.proposed_pay)}
+                                            </p>
                                         )}
-                                    </Form>
+                                    </div>
 
-                                    <Link
-                                        href="/applications"
-                                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-stone-900 px-4 text-sm font-semibold text-white hover:bg-emerald-700"
-                                    >
-                                        Lihat Semua Progress Lamaran
-                                    </Link>
-
-                                    {myApplication.status === 'pending' && (
-                                        <Form action={`/applications/${myApplication.id}`} method="delete">
+                                    <div className="flex flex-col gap-2">
+                                        <Form action={`/applications/${myApplication.id}/chat`} method="post">
                                             {({ processing }) => (
-                                                <button
-                                                    type="submit"
-                                                    disabled={processing}
-                                                    className="min-h-11 w-full cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-4 text-sm font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-60"
-                                                >
-                                                    {processing ? 'Membatalkan...' : 'Batalkan Lamaran'}
-                                                </button>
+                                                <Button type="submit" disabled={processing} className="w-full">
+                                                    <MessageSquare className="size-4" />
+                                                    <span>{processing ? 'Membuka Chat...' : 'Chat Pemberi Gig'}</span>
+                                                </Button>
                                             )}
                                         </Form>
-                                    )}
-                                </div>
-                            </div>
+
+                                        <Button asChild variant="ink" className="w-full">
+                                            <Link href="/applications">Lihat Semua Progress Lamaran</Link>
+                                        </Button>
+
+                                        {myApplication.status === 'pending' && (
+                                            <Dialog>
+                                                <DialogTrigger asChild>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        className="w-full text-destructive hover:text-destructive"
+                                                    >
+                                                        <Trash2 className="size-4" />
+                                                        <span>Batalkan Lamaran</span>
+                                                    </Button>
+                                                </DialogTrigger>
+                                                <DialogContent>
+                                                    <DialogHeader>
+                                                        <DialogTitle>Batalkan lamaran ini?</DialogTitle>
+                                                        <DialogDescription>
+                                                            Lamaranmu untuk &ldquo;{gig.title}&rdquo; akan dihapus. Kamu
+                                                            tetap bisa melamar lagi selama lowongan masih dibuka.
+                                                        </DialogDescription>
+                                                    </DialogHeader>
+                                                    <DialogFooter>
+                                                        <DialogClose asChild>
+                                                            <Button type="button" variant="outline">
+                                                                Kembali
+                                                            </Button>
+                                                        </DialogClose>
+                                                        <Form
+                                                            action={`/applications/${myApplication.id}`}
+                                                            method="delete"
+                                                        >
+                                                            {({ processing }) => (
+                                                                <Button
+                                                                    type="submit"
+                                                                    variant="destructive"
+                                                                    disabled={processing}
+                                                                >
+                                                                    {processing
+                                                                        ? 'Membatalkan...'
+                                                                        : 'Ya, Batalkan Lamaran'}
+                                                                </Button>
+                                                            )}
+                                                        </Form>
+                                                    </DialogFooter>
+                                                </DialogContent>
+                                            </Dialog>
+                                        )}
+                                    </div>
+                                </CardContent>
+                            </>
                         )}
 
                         {user && !isOwner && !myApplication && gig.status !== 'open' && (
-                            <div className="space-y-2">
-                                <h2 className="text-lg font-semibold text-stone-900">Lowongan Ditutup</h2>
-                                <p className="text-sm text-stone-600">
+                            <CardHeader>
+                                <CardTitle className="text-lg">Lowongan Ditutup</CardTitle>
+                                <CardDescription>
                                     Lowongan ini saat ini sedang tidak menerima lamaran baru.
-                                </p>
-                            </div>
+                                </CardDescription>
+                            </CardHeader>
                         )}
 
                         {user && !isOwner && !myApplication && gig.status === 'open' && (
-                            <Form action={`/gigs/${gig.id}/applications`} method="post" className="space-y-4">
-                                {({ errors, processing }) => (
-                                    <>
-                                        <div>
-                                            <h2 className="text-lg font-semibold text-stone-900">Lamar Side Gig Ini</h2>
-                                            <p className="mt-1 text-xs text-stone-600">
-                                                Profilmu ({user.name}) akan otomatis dilampirkan ke pemberi gig.
-                                            </p>
-                                        </div>
+                            <>
+                                <CardHeader>
+                                    <CardTitle className="text-lg">Lamar Side Gig Ini</CardTitle>
+                                    <CardDescription>
+                                        Profilmu ({user.name}) akan otomatis dilampirkan ke pemberi gig.
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <Form action={`/gigs/${gig.id}/applications`} method="post" className="space-y-4">
+                                        {({ errors, processing }) => (
+                                            <>
+                                                <div className="space-y-1.5">
+                                                    <Label htmlFor="cover_note">
+                                                        Pesan Lamaran <span aria-hidden="true">*</span>
+                                                    </Label>
+                                                    <Textarea
+                                                        id="cover_note"
+                                                        name="cover_note"
+                                                        rows={4}
+                                                        required
+                                                        minLength={10}
+                                                        maxLength={2000}
+                                                        placeholder="Halo, saya siap bekerja di jadwal tersebut dan punya pengalaman di..."
+                                                        aria-invalid={Boolean(errors.cover_note)}
+                                                    />
+                                                    {errors.cover_note && (
+                                                        <p className="text-xs font-medium text-destructive">
+                                                            {errors.cover_note}
+                                                        </p>
+                                                    )}
+                                                </div>
 
-                                        <div className="space-y-1.5">
-                                            <label
-                                                htmlFor="cover_note"
-                                                className="block text-sm font-medium text-stone-800"
-                                            >
-                                                Pesan Lamaran <span aria-hidden="true">*</span>
-                                            </label>
-                                            <textarea
-                                                id="cover_note"
-                                                name="cover_note"
-                                                rows={4}
-                                                required
-                                                minLength={10}
-                                                maxLength={2000}
-                                                placeholder="Halo, saya siap bekerja di jadwal tersebut dan punya pengalaman di..."
-                                                aria-invalid={Boolean(errors.cover_note)}
-                                                className="w-full rounded-xl border border-stone-300 bg-white p-3 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                                            />
-                                            {errors.cover_note && (
-                                                <p className="text-sm text-rose-600">{errors.cover_note}</p>
-                                            )}
-                                        </div>
+                                                <div className="space-y-1.5">
+                                                    <Label htmlFor="proposed_pay">
+                                                        Tawaran Bayaran (IDR, opsional)
+                                                    </Label>
+                                                    <InputGroup
+                                                        start={
+                                                            <span className="font-mono text-xs font-semibold">Rp</span>
+                                                        }
+                                                    >
+                                                        <Input
+                                                            id="proposed_pay"
+                                                            name="proposed_pay"
+                                                            type="number"
+                                                            min={1000}
+                                                            step={5000}
+                                                            placeholder={String(gig.budget_min)}
+                                                            aria-invalid={Boolean(errors.proposed_pay)}
+                                                            className="font-mono tabular-nums"
+                                                        />
+                                                    </InputGroup>
+                                                    <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                                                        Kisaran:{' '}
+                                                        {formatBudget(gig.budget_min, gig.budget_max, gig.pay_type)}
+                                                    </p>
+                                                    {errors.proposed_pay && (
+                                                        <p className="text-xs font-medium text-destructive">
+                                                            {errors.proposed_pay}
+                                                        </p>
+                                                    )}
+                                                </div>
 
-                                        <div className="space-y-1.5">
-                                            <label
-                                                htmlFor="proposed_pay"
-                                                className="block text-sm font-medium text-stone-800"
-                                            >
-                                                Tawaran Bayaran (IDR, opsional)
-                                            </label>
-                                            <input
-                                                id="proposed_pay"
-                                                name="proposed_pay"
-                                                type="number"
-                                                min={1000}
-                                                step={5000}
-                                                placeholder={String(gig.budget_min)}
-                                                aria-invalid={Boolean(errors.proposed_pay)}
-                                                className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                                            />
-                                            <p className="text-xs text-stone-500">
-                                                Kisaran lowongan:{' '}
-                                                {formatBudget(gig.budget_min, gig.budget_max, gig.pay_type)}
-                                            </p>
-                                            {errors.proposed_pay && (
-                                                <p className="text-sm text-rose-600">{errors.proposed_pay}</p>
-                                            )}
-                                        </div>
-
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            className="min-h-12 w-full cursor-pointer rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
-                                        >
-                                            {processing ? 'Mengirim Lamaran...' : 'Kirim Lamaran Sekarang'}
-                                        </button>
-                                    </>
-                                )}
-                            </Form>
+                                                <Button
+                                                    type="submit"
+                                                    size="lg"
+                                                    disabled={processing}
+                                                    className="w-full"
+                                                >
+                                                    <Send className="size-4" />
+                                                    <span>
+                                                        {processing ? 'Mengirim Lamaran...' : 'Kirim Lamaran Sekarang'}
+                                                    </span>
+                                                </Button>
+                                            </>
+                                        )}
+                                    </Form>
+                                </CardContent>
+                            </>
                         )}
-                    </div>
+                    </Card>
                 </aside>
             </div>
         </AppLayout>

@@ -1,25 +1,42 @@
 import { Form, Link } from '@inertiajs/react';
+import { ArrowRight, Eye, EyeOff, KeyRound, Mail } from 'lucide-react';
 import { useState } from 'react';
 
-import AppLayout from '../../layouts/AppLayout';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input, InputGroup } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import AuthLayout from '@/layouts/AuthLayout';
 
 export default function Login() {
     const [showPassword, setShowPassword] = useState(false);
+    const [remember, setRemember] = useState(false);
 
     return (
-        <AppLayout title="Masuk">
-            <div className="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8">
-                <h1 className="text-2xl font-semibold text-stone-900">Masuk ke Sambilan</h1>
-                <p className="mt-1.5 text-sm text-stone-600">Gunakan satu akun untuk mencari atau memasang side gig.</p>
+        <AuthLayout
+            title="Masuk"
+            heading="Kerja sambilan fleksibel dalam satu akun."
+            subheading="Pantau lamaran, balas chat real-time, dan kelola lowongan tanpa perlu ganti akun."
+        >
+            <div>
+                <h1 className="text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">Masuk</h1>
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                    Belum punya akun?{' '}
+                    <Link href="/register" className="font-semibold text-primary underline-offset-4 hover:underline">
+                        Daftar sekarang
+                    </Link>
+                </p>
+            </div>
 
-                <Form action="/login" method="post" className="mt-6 space-y-5">
-                    {({ errors, processing }) => (
-                        <>
-                            <div className="space-y-1.5">
-                                <label htmlFor="email" className="block text-sm font-medium text-stone-800">
-                                    Email <span aria-hidden="true">*</span>
-                                </label>
-                                <input
+            <Form action="/login" method="post" className="mt-7 space-y-5">
+                {({ errors, processing }) => (
+                    <>
+                        <div className="space-y-2">
+                            <Label htmlFor="email">
+                                Email <span aria-hidden="true">*</span>
+                            </Label>
+                            <InputGroup start={<Mail />}>
+                                <Input
                                     id="email"
                                     name="email"
                                     type="email"
@@ -27,78 +44,77 @@ export default function Login() {
                                     spellCheck={false}
                                     required
                                     enterKeyHint="next"
+                                    placeholder="Masukkan alamat email"
                                     aria-invalid={Boolean(errors.email)}
                                     aria-describedby={errors.email ? 'email-error' : undefined}
-                                    className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                                    className="h-11"
                                 />
-                                {errors.email && (
-                                    <p id="email-error" className="text-sm text-rose-600">
-                                        {errors.email}
-                                    </p>
-                                )}
-                            </div>
+                            </InputGroup>
+                            {errors.email && (
+                                <p id="email-error" className="text-xs font-medium text-destructive">
+                                    {errors.email}
+                                </p>
+                            )}
+                        </div>
 
-                            <div className="space-y-1.5">
-                                <div className="flex items-center justify-between">
-                                    <label htmlFor="password" className="block text-sm font-medium text-stone-800">
-                                        Kata Sandi <span aria-hidden="true">*</span>
-                                    </label>
-                                    <button
+                        <div className="space-y-2">
+                            <Label htmlFor="password">
+                                Kata Sandi <span aria-hidden="true">*</span>
+                            </Label>
+                            <InputGroup
+                                start={<KeyRound />}
+                                end={
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
                                         aria-pressed={showPassword}
+                                        aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
                                         onClick={() => setShowPassword((prev) => !prev)}
-                                        className="cursor-pointer text-xs font-medium text-emerald-700 hover:underline"
                                     >
-                                        {showPassword ? 'Sembunyikan' : 'Tampilkan'}
-                                    </button>
-                                </div>
-                                <input
+                                        {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                                    </Button>
+                                }
+                            >
+                                <Input
                                     id="password"
                                     name="password"
                                     type={showPassword ? 'text' : 'password'}
                                     autoComplete="current-password"
                                     required
                                     enterKeyHint="done"
+                                    placeholder="Masukkan kata sandi"
                                     aria-invalid={Boolean(errors.password)}
-                                    className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base text-stone-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                                    aria-describedby={errors.password ? 'password-error' : undefined}
+                                    className="h-11"
                                 />
-                                {errors.password && <p className="text-sm text-rose-600">{errors.password}</p>}
-                            </div>
+                            </InputGroup>
+                            {errors.password && (
+                                <p id="password-error" className="text-xs font-medium text-destructive">
+                                    {errors.password}
+                                </p>
+                            )}
+                        </div>
 
-                            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-stone-700">
-                                <input
-                                    type="checkbox"
-                                    name="remember"
-                                    value="true"
-                                    className="size-4 accent-emerald-600"
-                                />
-                                <span>Ingat saya di perangkat ini</span>
-                            </label>
+                        <div className="flex items-center gap-2.5">
+                            <Checkbox
+                                id="remember"
+                                checked={remember}
+                                onCheckedChange={(checked) => setRemember(checked === true)}
+                            />
+                            {remember && <input type="hidden" name="remember" value="true" />}
+                            <Label htmlFor="remember" className="cursor-pointer font-normal text-muted-foreground">
+                                Ingat saya di perangkat ini
+                            </Label>
+                        </div>
 
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="min-h-12 w-full cursor-pointer rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
-                            >
-                                {processing ? 'Memproses...' : 'Masuk'}
-                            </button>
-                        </>
-                    )}
-                </Form>
-
-                <div className="mt-6 rounded-xl bg-stone-50 p-3.5 text-xs text-stone-600">
-                    <p className="font-semibold text-stone-800">Akun Demo Lokal:</p>
-                    <p className="mt-1">Pencari Gig: seeker@sambilan.id / password</p>
-                    <p>Pemberi Gig: employer@sambilan.id / password</p>
-                </div>
-
-                <p className="mt-5 text-center text-sm text-stone-600">
-                    Belum punya akun?{' '}
-                    <Link href="/register" className="font-semibold text-emerald-700 hover:underline">
-                        Daftar sekarang
-                    </Link>
-                </p>
-            </div>
-        </AppLayout>
+                        <Button type="submit" size="lg" disabled={processing} className="w-full">
+                            <span>{processing ? 'Memproses...' : 'Masuk'}</span>
+                            <ArrowRight className="size-4" />
+                        </Button>
+                    </>
+                )}
+            </Form>
+        </AuthLayout>
     );
 }

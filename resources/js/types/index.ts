@@ -133,16 +133,62 @@ export const payTypeLabels: Record<PayType, string> = {
     fixed: '/ proyek',
 };
 
-export const gigStatusMeta: Record<GigStatus, { label: string; className: string }> = {
-    open: { label: 'Dibuka', className: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
-    draft: { label: 'Draft', className: 'bg-stone-100 text-stone-700 border-stone-200' },
-    closed: { label: 'Ditutup', className: 'bg-rose-100 text-rose-800 border-rose-200' },
+export type DensBadgeVariant =
+    | 'default'
+    | 'highlight'
+    | 'soft'
+    | 'secondary'
+    | 'outline'
+    | 'success'
+    | 'warning'
+    | 'info'
+    | 'destructive';
+
+export const gigStatusMeta: Record<GigStatus, { label: string; className: string; badgeVariant: DensBadgeVariant }> = {
+    open: {
+        label: 'Dibuka',
+        className: 'bg-soft text-soft-foreground border-transparent',
+        badgeVariant: 'soft',
+    },
+    draft: {
+        label: 'Draft',
+        className: 'bg-secondary text-secondary-foreground border-transparent',
+        badgeVariant: 'secondary',
+    },
+    closed: {
+        label: 'Ditutup',
+        className: 'bg-destructive/15 text-destructive border-destructive/25',
+        badgeVariant: 'destructive',
+    },
 };
 
-export const applicationStatusMeta: Record<ApplicationStatus, { label: string; className: string }> = {
-    pending: { label: 'Menunggu Review', className: 'bg-amber-100 text-amber-800 border-amber-200' },
-    shortlisted: { label: 'Shortlisted', className: 'bg-sky-100 text-sky-800 border-sky-200' },
-    interview: { label: 'Tahap Interview', className: 'bg-violet-100 text-violet-800 border-violet-200' },
-    accepted: { label: 'Diterima', className: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
-    rejected: { label: 'Belum Lolos', className: 'bg-rose-100 text-rose-800 border-rose-200' },
+export const applicationStatusMeta: Record<
+    ApplicationStatus,
+    { label: string; className: string; badgeVariant: DensBadgeVariant }
+> = {
+    pending: {
+        label: 'Menunggu Review',
+        className: 'bg-highlight text-highlight-foreground border-transparent',
+        badgeVariant: 'highlight',
+    },
+    shortlisted: {
+        label: 'Shortlisted',
+        className: 'bg-soft text-soft-foreground border-transparent',
+        badgeVariant: 'soft',
+    },
+    interview: {
+        label: 'Tahap Interview',
+        className: 'bg-warning text-warning-foreground border-transparent',
+        badgeVariant: 'warning',
+    },
+    accepted: {
+        label: 'Diterima',
+        className: 'bg-primary text-primary-foreground border-transparent',
+        badgeVariant: 'default',
+    },
+    rejected: {
+        label: 'Belum Lolos',
+        className: 'bg-destructive/15 text-destructive border-destructive/25',
+        badgeVariant: 'destructive',
+    },
 };
