@@ -10,6 +10,6 @@ configureEcho({
 void createInertiaApp({
     serverHead: true,
     progress: {
-        color: '#008c8d',
+        color: '#4b6bfb',
     },
 });

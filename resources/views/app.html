@@ -3,20 +3,10 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#008c8d">
+        <meta name="theme-color" content="#4b6bfb">
         <link rel="icon" href="/favicon.ico">
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|jetbrains-mono:400,500,600">
-        <script>
-            try {
-                var t = localStorage.getItem('dens-theme');
-                if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
-                    document.documentElement.classList.add('dark');
-                    var m = document.querySelector('meta[name="theme-color"]');
-                    if (m) m.setAttribute('content', '#0b0d0d');
-                }
-            } catch (e) {}
-        </script>
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|jetbrains-mono:400,500,600|shrikhand:400">
         {{viteReactRefresh}}
         {{vite "resources/js/app.tsx" (print "resources/js/pages/" .Component ".tsx")}}
         {{.Head}}

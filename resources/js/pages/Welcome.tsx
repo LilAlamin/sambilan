@@ -5,6 +5,7 @@ import { ArrowRight, Briefcase, CheckCircle2, Compass, MessageSquare, Search, Sp
 import { useEffect, useRef } from 'react';
 
 import GigCard from '@/components/GigCard';
+import SambilanFooter from '@/components/SambilanFooter';
 import {
     EmployerCardIllustration,
     HeroCrowdBackground,
@@ -109,15 +110,15 @@ export default function Welcome({ featuredGigs, categories, openGigsCount }: Pro
                                 <Link href="/gigs" className="transition hover:text-slate-950">
                                     Cari Gig
                                 </Link>
-                                <a href="#dua-mode" className="transition hover:text-slate-950">
-                                    Dua Mode
-                                </a>
-                                <a href="#cara-kerja" className="transition hover:text-slate-950">
+                                <Link href="/cara-kerja" className="transition hover:text-slate-950">
                                     Cara Kerja
-                                </a>
-                                <a href="#lowongan" className="transition hover:text-slate-950">
-                                    Lowongan
-                                </a>
+                                </Link>
+                                <Link href="/untuk-pemberi-gig" className="transition hover:text-slate-950">
+                                    Pemberi Gig
+                                </Link>
+                                <Link href="/bantuan" className="transition hover:text-slate-950">
+                                    Bantuan
+                                </Link>
                             </nav>
 
                             <div className="flex items-center gap-2 sm:gap-3">
@@ -478,6 +479,7 @@ export default function Welcome({ featuredGigs, categories, openGigsCount }: Pro
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true, amount: 0.15 }}
                                     transition={{ duration: 0.85, delay: (idx % 3) * 0.15, ease: EASE }}
+                                    className="h-full"
                                 >
                                     <GigCard gig={gig} />
                                 </motion.div>
@@ -491,18 +493,7 @@ export default function Welcome({ featuredGigs, categories, openGigsCount }: Pro
                 </section>
 
                 {/* Footer */}
-                <footer className="border-t border-slate-200 bg-slate-50">
-                    <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6">
-                        <div className="flex items-center gap-2.5 text-sm font-bold text-slate-950">
-                            <SambilanMark className="size-6 text-slate-950" />
-                            <span>Sambilan</span>
-                        </div>
-                        <p className="text-xs text-slate-500">
-                            Platform side gig lokal &amp; remote — satu akun untuk mencari dan membuka peluang kerja
-                            sambilan.
-                        </p>
-                    </div>
-                </footer>
+                <SambilanFooter className="pt-2" />
             </div>
         </MotionConfig>
     );

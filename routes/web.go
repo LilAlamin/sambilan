@@ -17,6 +17,7 @@ import (
 	"app/handlers/gigs"
 	"app/handlers/messages"
 	"app/handlers/modeswitches"
+	"app/handlers/pages"
 	"app/handlers/profiles"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
@@ -27,6 +28,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", welcome.Show).Name("home")
 	route.Get("/gigs", gigs.Index).Name("gigs.index")
 	route.Get("/gigs/{gig}", gigs.Show).Name("gigs.show")
+	route.Get("/cara-kerja", pages.HowItWorks).Name("pages.how-it-works")
+	route.Get("/untuk-pemberi-gig", pages.ForEmployers).Name("pages.for-employers")
+	route.Get("/bantuan", pages.Help).Name("pages.help")
+	route.Get("/tentang", pages.About).Name("pages.about")
+	route.Get("/syarat-ketentuan", pages.Terms).Name("pages.terms")
+	route.Get("/kebijakan-privasi", pages.Privacy).Name("pages.privacy")
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", sessions.Create).Name("login")

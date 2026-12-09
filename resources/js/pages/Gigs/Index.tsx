@@ -64,7 +64,7 @@ export default function Index({ gigs, categories, filters, appliedStatuses = {} 
 
                         <nav
                             aria-label="Navigasi utama"
-                            className="hidden items-center gap-5 text-sm font-medium text-slate-600 md:flex"
+                            className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex"
                         >
                             <Link href="/" className="transition hover:text-slate-950">
                                 Beranda
@@ -72,6 +72,19 @@ export default function Index({ gigs, categories, filters, appliedStatuses = {} 
                             <Link href="/gigs" className="font-semibold text-slate-950">
                                 Cari Gig
                             </Link>
+                            {!user && (
+                                <>
+                                    <Link href="/cara-kerja" className="transition hover:text-slate-950">
+                                        Cara Kerja
+                                    </Link>
+                                    <Link href="/untuk-pemberi-gig" className="transition hover:text-slate-950">
+                                        Pemberi Gig
+                                    </Link>
+                                    <Link href="/bantuan" className="transition hover:text-slate-950">
+                                        Bantuan
+                                    </Link>
+                                </>
+                            )}
                             {user && !isEmployer && (
                                 <Link href="/applications" className="transition hover:text-slate-950">
                                     Lamaran Saya

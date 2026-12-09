@@ -1,11 +1,12 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, Briefcase, CheckCircle2, Compass } from 'lucide-react';
+import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import ThemeToggle from '@/components/ThemeToggle';
+import { SambilanMark } from '@/components/landing/LandingIllustrations';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import type { SharedProps } from '@/types';
+
+import authWorkerImg from '../../images/auth/auth-3d-worker.png';
 
 interface AuthLayoutProps {
     title: string;
@@ -21,94 +22,76 @@ export default function AuthLayout({ title, heading, subheading, children }: Aut
     const notice = flashToast ?? statusMessage;
 
     return (
-        <div className="flex min-h-screen flex-col bg-background text-foreground transition-colors duration-200">
+        <div className="flex min-h-screen flex-col items-center justify-center bg-[#f1f2f6] px-4 py-8 text-slate-950 sm:px-6 lg:py-10">
             <Head title={`${title} — Sambilan`} />
 
-            <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 pt-5 sm:px-6">
-                <Button asChild variant="ghost" size="sm" className="-ml-2">
-                    <Link href="/">
-                        <ArrowLeft className="size-4" />
-                        <span>Kembali ke Beranda</span>
-                    </Link>
-                </Button>
-                <ThemeToggle showLabel />
-            </header>
+            {notice && (
+                <div className="mb-5 w-full max-w-[960px]">
+                    <Alert variant="soft" role="status" aria-live="polite">
+                        <CheckCircle2 />
+                        <AlertDescription>{notice}</AlertDescription>
+                    </Alert>
+                </div>
+            )}
 
-            <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 py-8 sm:px-6">
-                {notice && (
-                    <div className="mb-5">
-                        <Alert variant="soft" role="status" aria-live="polite">
-                            <CheckCircle2 />
-                            <AlertDescription>{notice}</AlertDescription>
-                        </Alert>
-                    </div>
-                )}
+            <div className="relative w-full max-w-[960px] overflow-hidden rounded-[28px] bg-white p-4 shadow-[0_24px_64px_-20px_rgb(15_23_42_/_0.12)] sm:p-6 lg:p-7">
+                {/* Subtle ambient lavender glow in top-right corner like the reference */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-20 -right-20 size-72 rounded-full bg-[#c4b5fd]/45 blur-3xl"
+                />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-24 -left-20 size-64 rounded-full bg-[#bfdbfe]/35 blur-3xl"
+                />
 
-                <div className="overflow-hidden rounded-3xl bg-card shadow-panel ring-1 ring-border/70">
-                    <div className="grid lg:grid-cols-12">
-                        <aside className="hidden flex-col justify-between border-r border-border/70 bg-surface p-8 text-foreground lg:col-span-5 lg:flex">
+                <div className="relative z-10 grid items-stretch gap-6 lg:min-h-[580px] lg:grid-cols-12 lg:gap-8">
+                    {/* Left inset rounded cobalt-blue card */}
+                    <aside className="hidden flex-col justify-between overflow-hidden rounded-[36px] bg-gradient-to-b from-[#5E6FFF] to-[#6374FF] px-8 pt-10 pb-6 text-white lg:col-span-5 lg:flex">
+                        <div className="space-y-3.5">
+                            <h2 className="text-[28px] leading-[1.18] font-bold tracking-[-0.025em] text-white">
+                                {heading}
+                            </h2>
+                            <p className="max-w-[270px] text-[13px] leading-relaxed text-white/85">{subheading}</p>
+                        </div>
+
+                        <div className="-mx-2 mt-6 flex items-end justify-center">
+                            <img
+                                src={authWorkerImg}
+                                alt="Ilustrasi pekerja kreatif Sambilan"
+                                className="w-full max-w-[320px] select-none object-contain"
+                            />
+                        </div>
+                    </aside>
+
+                    {/* Right centered clean white form column */}
+                    <div className="flex flex-col justify-between px-3 py-4 sm:px-6 lg:col-span-7 lg:px-8 lg:py-4">
+                        <div className="flex justify-end">
                             <Link
                                 href="/"
-                                className="inline-flex w-fit items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
                             >
-                                <span className="inline-flex size-8 items-center justify-center rounded-full bg-brand text-sm font-bold text-brand-foreground shadow-xs">
-                                    S
-                                </span>
-                                <span className="text-base font-bold tracking-[-0.02em] text-foreground">Sambilan</span>
+                                <ArrowLeft className="size-3.5" />
+                                <span>Beranda</span>
+                            </Link>
+                        </div>
+
+                        <div className="mx-auto my-auto w-full max-w-[390px] py-6">
+                            <Link
+                                href="/"
+                                className="mx-auto mb-5 flex w-fit items-center gap-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#5F70FF]"
+                            >
+                                <SambilanMark className="size-7 text-[#5F70FF]" />
+                                <span className="text-lg font-bold tracking-[-0.02em] text-[#5F70FF]">Sambilan</span>
                             </Link>
 
-                            <div className="my-auto py-8">
-                                <div className="rounded-2xl bg-brand p-6 text-brand-foreground shadow-panel">
-                                    <h2 className="text-2xl leading-tight font-bold tracking-[-0.03em]">{heading}</h2>
-                                    <p className="mt-3 text-sm leading-relaxed text-brand-foreground/85">
-                                        {subheading}
-                                    </p>
-                                </div>
-
-                                <div className="mt-3 grid grid-cols-2 gap-3">
-                                    <div className="rounded-2xl bg-soft p-4 text-soft-foreground ring-1 ring-border/40">
-                                        <p className="flex items-center gap-1.5 text-xs font-bold">
-                                            <Compass className="size-3.5" />
-                                            Pencari Gig
-                                        </p>
-                                        <p className="mt-1 text-[11px] leading-snug opacity-85">
-                                            Lamar pekerjaan lokal &amp; remote
-                                        </p>
-                                    </div>
-                                    <div className="rounded-2xl bg-highlight p-4 text-highlight-foreground ring-1 ring-border/40">
-                                        <p className="flex items-center gap-1.5 text-xs font-bold">
-                                            <Briefcase className="size-3.5" />
-                                            Pemberi Gig
-                                        </p>
-                                        <p className="mt-1 text-[11px] leading-snug opacity-90">
-                                            Pasang lowongan &amp; rekrut cepat
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <p className="text-xs text-muted-foreground">
-                                Satu akun untuk mencari maupun membuka pekerjaan sambilan.
-                            </p>
-                        </aside>
-
-                        <div className="flex flex-col justify-center bg-card px-6 py-8 sm:px-10 sm:py-10 lg:col-span-7">
-                            <div className="mx-auto w-full max-w-md">
-                                <Link href="/" className="mb-6 inline-flex items-center gap-2.5 lg:hidden">
-                                    <span className="inline-flex size-8 items-center justify-center rounded-full bg-brand text-sm font-bold text-brand-foreground">
-                                        S
-                                    </span>
-                                    <span className="text-base font-bold tracking-[-0.02em] text-foreground">
-                                        Sambilan
-                                    </span>
-                                </Link>
-
-                                {children}
-                            </div>
+                            {children}
                         </div>
+
+                        <div className="h-4" aria-hidden="true" />
                     </div>
                 </div>
-            </main>
+            </div>
         </div>
     );
 }

@@ -1,148 +1,80 @@
 /* ==========================================================================
-   Dens-UI theme — v0.2.0 (Sambilan: Mars Green + Lake Blue & Klein Blue)
-   Mars Green #008C8D · Lake Blue #AED4E1 · Klein Blue #0B3289
+   Sambilan Light Theme (Dens-UI components + Landing Page palette)
+   Sky #CBE7EE · Cobalt #4B6BFB · Ink #020617 · Clean Light Surfaces
    ========================================================================== */
-
-@custom-variant dark (&:is(.dark *));
 
 :root {
     --radius: 0.875rem;
 
     /* Ground and panels */
-    --background: #edf0ef;
-    --foreground: #0f1716;
-    --surface: #f5f7f6;
+    --background: #f8fafc;
+    --foreground: #020617;
+    --surface: #f1f5f9;
     --card: #ffffff;
-    --card-foreground: #0f1716;
+    --card-foreground: #020617;
     --popover: #ffffff;
-    --popover-foreground: #0f1716;
+    --popover-foreground: #020617;
 
-    /* Mars Green. --brand is the swatch; --primary is the AA-safe text-bearing tone */
-    --brand: #008c8d;
+    /* Brand & Primary (aligned with Landing Page Sky + Cobalt Footer) */
+    --brand: #4b6bfb;
     --brand-foreground: #ffffff;
-    --primary: #00797a;
+    --primary: #3554e8;
     --primary-foreground: #ffffff;
 
-    /* Neutrals, tinted toward the green */
-    --secondary: #e1e7e5;
-    --secondary-foreground: #0f1716;
-    --muted: #e6ebe9;
-    --muted-foreground: #566361;
-    --accent: #e3efeb;
-    --accent-foreground: #0f1716;
+    /* Neutrals (Slate scale matching Welcome.tsx) */
+    --secondary: #e2e8f0;
+    --secondary-foreground: #0f172a;
+    --muted: #f1f5f9;
+    --muted-foreground: #475569;
+    --accent: #e6f4f8;
+    --accent-foreground: #020617;
 
-    /* Klein Blue: the one accent (attention / waiting on the user) */
-    --highlight: #0b3289;
-    --highlight-foreground: #aed4e1;
+    /* Cobalt highlight for attention items */
+    --highlight: #4b6bfb;
+    --highlight-foreground: #ffffff;
 
-    /* Lake Blue: soft fills and positive status */
-    --soft: #aed4e1;
-    --soft-foreground: #0b2d42;
-    --success: #aed4e1;
-    --success-foreground: #0b2d42;
+    /* Sky Blue soft tint matching Hero #CBE7EE */
+    --soft: #cbe7ee;
+    --soft-foreground: #0c4a6e;
+    --success: #d1fae5;
+    --success-foreground: #065f46;
 
-    /* Supporting roles from the palette sheets */
-    --warning: #ebe3a5; /* champagne */
-    --warning-foreground: #4a3f00;
-    --info: #0b3289; /* Klein blue */
-    --info-foreground: #ffffff;
-    --destructive: #a42423; /* Cartier red */
+    /* Supporting roles */
+    --warning: #fef3c7;
+    --warning-foreground: #78350f;
+    --info: #e0f2fe;
+    --info-foreground: #075985;
+    --destructive: #dc2626;
     --destructive-foreground: #ffffff;
 
-    --border: #dbe2df;
-    --input: #cfd8d5;
-    --ring: #008c8d;
+    --border: #e2e8f0;
+    --input: #cbd5e1;
+    --ring: #4b6bfb;
 
     /* Categorical series */
-    --chart-1: #059488;
-    --chart-2: #0b3289;
-    --chart-3: #e16c10;
-    --chart-4: #a79300;
-    --chart-5: #c63895;
-    --chart-up: #009267;
-    --chart-down: #cc3430;
+    --chart-1: #4b6bfb;
+    --chart-2: #0284c7;
+    --chart-3: #10b981;
+    --chart-4: #f59e0b;
+    --chart-5: #ec4899;
+    --chart-up: #059669;
+    --chart-down: #dc2626;
 
-    --sidebar: #f6f8f7;
-    --sidebar-foreground: #0f1716;
-    --sidebar-primary: #00797a;
+    --sidebar: #f8fafc;
+    --sidebar-foreground: #0f172a;
+    --sidebar-primary: #3554e8;
     --sidebar-primary-foreground: #ffffff;
     --sidebar-accent: #ffffff;
-    --sidebar-accent-foreground: #0f1716;
-    --sidebar-border: #dbe2df;
-    --sidebar-ring: #008c8d;
+    --sidebar-accent-foreground: #020617;
+    --sidebar-border: #e2e8f0;
+    --sidebar-ring: #4b6bfb;
 
-    /* Icon rail: an ink column beside the sidebar */
-    --rail: #0f1716;
-    --rail-foreground: #ecf2f0;
+    /* Icon rail */
+    --rail: #020617;
+    --rail-foreground: #f8fafc;
 
-    --elevation-panel: 0 1px 2px rgb(15 23 22 / 0.04), 0 10px 28px -14px rgb(15 23 22 / 0.14);
-    --elevation-raised: 0 2px 6px rgb(15 23 22 / 0.06), 0 18px 40px -16px rgb(15 23 22 / 0.24);
-}
-
-.dark {
-    --background: #0b0d0d;
-    --foreground: #ecf2f0;
-    --surface: #121615;
-    --card: #181c1b;
-    --card-foreground: #ecf2f0;
-    --popover: #1e2322;
-    --popover-foreground: #ecf2f0;
-
-    --brand: #008c8d;
-    --brand-foreground: #ffffff;
-    --primary: #19a3a4;
-    --primary-foreground: #031414;
-
-    --secondary: #242b2a;
-    --secondary-foreground: #ecf2f0;
-    --muted: #1e2423;
-    --muted-foreground: #9eaba8;
-    --accent: #202d2b;
-    --accent-foreground: #ecf2f0;
-
-    /* Klein Blue tuned for WCAG AA contrast on dark panels & as fill */
-    --highlight: #5b87ff;
-    --highlight-foreground: #07132b;
-
-    /* Deep Lake Blue tint for dark mode */
-    --soft: #133647;
-    --soft-foreground: #bce0ec;
-    --success: #133647;
-    --success-foreground: #bce0ec;
-
-    --warning: #39340f;
-    --warning-foreground: #ebe3a5;
-    --info: #15296a;
-    --info-foreground: #cfdaff;
-    --destructive: #f74835;
-    --destructive-foreground: #200604;
-
-    --border: #2a3130;
-    --input: #343d3b;
-    --ring: #19a3a4;
-
-    --chart-1: #00a0a1;
-    --chart-2: #5b87ff;
-    --chart-3: #de7515;
-    --chart-4: #a5931b;
-    --chart-5: #ca449a;
-    --chart-up: #24ab7e;
-    --chart-down: #e24942;
-
-    --sidebar: #121615;
-    --sidebar-foreground: #ecf2f0;
-    --sidebar-primary: #19a3a4;
-    --sidebar-primary-foreground: #031414;
-    --sidebar-accent: #1d2322;
-    --sidebar-accent-foreground: #ecf2f0;
-    --sidebar-border: #262d2c;
-    --sidebar-ring: #19a3a4;
-
-    --rail: #1b1f1e;
-    --rail-foreground: #ecf2f0;
-
-    --elevation-panel: 0 1px 2px rgb(0 0 0 / 0.45), 0 12px 32px -16px rgb(0 0 0 / 0.75);
-    --elevation-raised: 0 2px 6px rgb(0 0 0 / 0.55), 0 20px 44px -16px rgb(0 0 0 / 0.85);
+    --elevation-panel: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 28px -14px rgb(15 23 42 / 0.12);
+    --elevation-raised: 0 2px 6px rgb(15 23 42 / 0.06), 0 18px 40px -16px rgb(15 23 42 / 0.18);
 }
 
 @theme inline {
@@ -266,16 +198,13 @@
         color-scheme: light;
         -webkit-text-size-adjust: 100%;
     }
-    html.dark {
-        color-scheme: dark;
-    }
     body {
         @apply bg-background font-sans text-foreground antialiased;
         caret-color: var(--primary);
         scrollbar-color: color-mix(in srgb, var(--muted-foreground) 40%, transparent) transparent;
     }
     ::selection {
-        background: color-mix(in srgb, var(--brand) 26%, transparent);
+        background: color-mix(in srgb, var(--brand) 22%, transparent);
         color: var(--foreground);
     }
     :focus-visible {

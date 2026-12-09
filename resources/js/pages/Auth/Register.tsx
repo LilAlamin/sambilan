@@ -1,11 +1,8 @@
 import { Form, Link } from '@inertiajs/react';
-import { ArrowRight, Briefcase, Compass, Eye, EyeOff, KeyRound, Mail, User as UserIcon } from 'lucide-react';
+import { Briefcase, Compass, Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Input, InputGroup } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import AuthLayout from '@/layouts/AuthLayout';
 import { cn } from '@/lib/utils';
 import type { UserMode } from '@/types';
@@ -17,140 +14,100 @@ export default function Register() {
     return (
         <AuthLayout
             title="Daftar Akun"
-            heading="Mulai mencari atau membuka side gig hari ini."
-            subheading="Pilih mode awal sesuai kebutuhanmu — kamu bebas berpindah mode kapan saja setelah masuk."
+            heading="Mulai perjalanan side gig fleksibelmu"
+            subheading="Satu akun untuk melamar pekerjaan lokal maupun merekrut bantuan cepat."
         >
-            <div>
-                <h1 className="text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">Buat Akun</h1>
-                <p className="mt-1.5 text-sm text-muted-foreground">
-                    Sudah punya akun?{' '}
-                    <Link href="/login" className="font-semibold text-primary underline-offset-4 hover:underline">
-                        Masuk di sini
-                    </Link>
-                </p>
+            <div className="text-center">
+                <h1 className="text-[26px] font-bold tracking-[-0.025em] text-slate-950">Buat Akun</h1>
+                <p className="mt-1 text-xs text-slate-400">Lengkapi data singkat untuk mulai menggunakan Sambilan</p>
             </div>
 
-            <Form action="/register" method="post" className="mt-7 space-y-5">
+            <Form action="/register" method="post" className="mt-6 space-y-3.5">
                 {({ errors, processing }) => (
                     <>
-                        <fieldset className="space-y-2.5">
-                            <legend className="text-sm font-medium text-foreground">
-                                Mode Awal Akun <span aria-hidden="true">*</span>
-                            </legend>
+                        <fieldset className="space-y-1.5">
+                            <legend className="sr-only">Pilih Mode Awal</legend>
                             <input type="hidden" name="active_mode" value={activeMode} />
-                            <RadioGroup
-                                value={activeMode}
-                                onValueChange={(val) => setActiveMode(val as UserMode)}
-                                className="grid gap-3 sm:grid-cols-2"
-                            >
-                                <label
-                                    htmlFor="mode-seeker"
+                            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#f3f4f6] p-1">
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveMode('seeker')}
+                                    aria-pressed={activeMode === 'seeker'}
                                     className={cn(
-                                        'flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-colors',
+                                        'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-all',
                                         activeMode === 'seeker'
-                                            ? 'border-primary bg-soft/35 ring-1 ring-primary/30'
-                                            : 'border-border bg-surface hover:bg-accent/50',
+                                            ? 'bg-white text-slate-950 shadow-xs'
+                                            : 'text-slate-500 hover:text-slate-800',
                                     )}
                                 >
-                                    <RadioGroupItem id="mode-seeker" value="seeker" className="mt-0.5" />
-                                    <span className="space-y-0.5">
-                                        <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                                            <Compass className="size-3.5 text-primary" />
-                                            Pencari Gig
-                                        </span>
-                                        <span className="block text-xs text-muted-foreground">
-                                            Cari &amp; lamar pekerjaan
-                                        </span>
-                                    </span>
-                                </label>
-
-                                <label
-                                    htmlFor="mode-employer"
+                                    <Compass className="size-3.5 text-[#5F70FF]" />
+                                    <span>Pencari Gig</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveMode('employer')}
+                                    aria-pressed={activeMode === 'employer'}
                                     className={cn(
-                                        'flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-colors',
+                                        'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-all',
                                         activeMode === 'employer'
-                                            ? 'border-highlight bg-highlight/10 ring-1 ring-highlight/30'
-                                            : 'border-border bg-surface hover:bg-accent/50',
+                                            ? 'bg-white text-slate-950 shadow-xs'
+                                            : 'text-slate-500 hover:text-slate-800',
                                     )}
                                 >
-                                    <RadioGroupItem id="mode-employer" value="employer" className="mt-0.5" />
-                                    <span className="space-y-0.5">
-                                        <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                                            <Briefcase className="size-3.5 text-highlight" />
-                                            Pemberi Gig
-                                        </span>
-                                        <span className="block text-xs text-muted-foreground">
-                                            Pasang lowongan &amp; rekrut
-                                        </span>
-                                    </span>
-                                </label>
-                            </RadioGroup>
+                                    <Briefcase className="size-3.5 text-[#5F70FF]" />
+                                    <span>Pemberi Gig</span>
+                                </button>
+                            </div>
                             {errors.active_mode && (
                                 <p className="text-xs font-medium text-destructive">{errors.active_mode}</p>
                             )}
                         </fieldset>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="name">
-                                Nama Lengkap <span aria-hidden="true">*</span>
-                            </Label>
-                            <InputGroup start={<UserIcon />}>
-                                <Input
-                                    id="name"
-                                    name="name"
-                                    type="text"
-                                    autoComplete="name"
-                                    required
-                                    enterKeyHint="next"
-                                    placeholder="Masukkan nama lengkap atau nama usaha"
-                                    aria-invalid={Boolean(errors.name)}
-                                    className="h-11"
-                                />
-                            </InputGroup>
-                            {errors.name && <p className="text-xs font-medium text-destructive">{errors.name}</p>}
+                        <div className="space-y-1">
+                            <label htmlFor="name" className="sr-only">
+                                Nama Lengkap
+                            </label>
+                            <input
+                                id="name"
+                                name="name"
+                                type="text"
+                                autoComplete="name"
+                                required
+                                enterKeyHint="next"
+                                placeholder="Nama Lengkap"
+                                aria-invalid={Boolean(errors.name)}
+                                className="h-12 w-full rounded-xl border border-transparent bg-[#f3f4f6] px-4 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-[#5F70FF] focus:bg-white focus:ring-2 focus:ring-[#5F70FF]/15 aria-invalid:border-destructive"
+                            />
+                            {errors.name && <p className="pt-1 text-xs font-medium text-destructive">{errors.name}</p>}
                         </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="email">
-                                Email <span aria-hidden="true">*</span>
-                            </Label>
-                            <InputGroup start={<Mail />}>
-                                <Input
-                                    id="email"
-                                    name="email"
-                                    type="email"
-                                    autoComplete="username"
-                                    spellCheck={false}
-                                    required
-                                    enterKeyHint="next"
-                                    placeholder="Masukkan alamat email"
-                                    aria-invalid={Boolean(errors.email)}
-                                    className="h-11"
-                                />
-                            </InputGroup>
-                            {errors.email && <p className="text-xs font-medium text-destructive">{errors.email}</p>}
+                        <div className="space-y-1">
+                            <label htmlFor="email" className="sr-only">
+                                Email
+                            </label>
+                            <input
+                                id="email"
+                                name="email"
+                                type="email"
+                                autoComplete="username"
+                                spellCheck={false}
+                                required
+                                enterKeyHint="next"
+                                placeholder="Email"
+                                aria-invalid={Boolean(errors.email)}
+                                className="h-12 w-full rounded-xl border border-transparent bg-[#f3f4f6] px-4 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-[#5F70FF] focus:bg-white focus:ring-2 focus:ring-[#5F70FF]/15 aria-invalid:border-destructive"
+                            />
+                            {errors.email && (
+                                <p className="pt-1 text-xs font-medium text-destructive">{errors.email}</p>
+                            )}
                         </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="password">
-                                Kata Sandi <span aria-hidden="true">*</span>
-                            </Label>
-                            <InputGroup
-                                start={<KeyRound />}
-                                end={
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon-sm"
-                                        aria-pressed={showPassword}
-                                        aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                                        onClick={() => setShowPassword((prev) => !prev)}
-                                    >
-                                        {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                                    </Button>
-                                }
-                            >
-                                <Input
+                        <div className="space-y-1">
+                            <label htmlFor="password" className="sr-only">
+                                Kata Sandi
+                            </label>
+                            <div className="relative flex items-center">
+                                <input
                                     id="password"
                                     name="password"
                                     type={showPassword ? 'text' : 'password'}
@@ -158,27 +115,49 @@ export default function Register() {
                                     minLength={8}
                                     required
                                     enterKeyHint="done"
-                                    placeholder="Buat kata sandi (minimal 8 karakter)"
-                                    aria-describedby="password-help"
+                                    placeholder="Kata Sandi (minimal 8 karakter)"
                                     aria-invalid={Boolean(errors.password)}
-                                    className="h-11"
+                                    className="h-12 w-full rounded-xl border border-transparent bg-[#f3f4f6] pr-11 pl-4 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-[#5F70FF] focus:bg-white focus:ring-2 focus:ring-[#5F70FF]/15 aria-invalid:border-destructive"
                                 />
-                            </InputGroup>
-                            <p id="password-help" className="text-xs text-muted-foreground">
-                                Minimal 8 karakter.
-                            </p>
+                                <button
+                                    type="button"
+                                    aria-pressed={showPassword}
+                                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                    className="absolute right-2.5 grid size-8 cursor-pointer place-content-center rounded-lg text-slate-400 transition-colors hover:text-slate-700"
+                                >
+                                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                                </button>
+                            </div>
                             {errors.password && (
-                                <p className="text-xs font-medium text-destructive">{errors.password}</p>
+                                <p className="pt-1 text-xs font-medium text-destructive">{errors.password}</p>
                             )}
                         </div>
 
-                        <Button type="submit" size="lg" disabled={processing} className="w-full">
-                            <span>{processing ? 'Mendaftarkan...' : 'Buat Akun'}</span>
-                            <ArrowRight className="size-4" />
+                        <Button
+                            type="submit"
+                            size="lg"
+                            disabled={processing}
+                            className="mt-2 h-12 w-full rounded-xl bg-[#5F70FF] text-sm font-semibold text-white shadow-[0_10px_24px_-8px_rgb(95_112_255_/_0.5)] hover:bg-[#4D5EEF]"
+                        >
+                            {processing ? 'Mendaftarkan...' : 'Daftar Sekarang'}
                         </Button>
                     </>
                 )}
             </Form>
+
+            <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
+                <span className="h-px flex-1 bg-slate-200" />
+                <span>atau</span>
+                <span className="h-px flex-1 bg-slate-200" />
+            </div>
+
+            <p className="text-center text-xs text-slate-500">
+                Sudah punya akun?{' '}
+                <Link href="/login" className="font-semibold text-[#5F70FF] underline-offset-4 hover:underline">
+                    Masuk di sini
+                </Link>
+            </p>
         </AuthLayout>
     );
 }

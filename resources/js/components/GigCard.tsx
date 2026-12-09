@@ -19,8 +19,8 @@ export default function GigCard({ gig, href, applicationStatus }: GigCardProps) 
     const workVariant = gig.work_type === 'remote' ? 'soft' : gig.work_type === 'hybrid' ? 'warning' : 'outline';
 
     return (
-        <Card className="justify-between gap-4 transition-shadow duration-200 hover:shadow-raised">
-            <div className="flex flex-col gap-3">
+        <Card className="h-full justify-between gap-4 transition-shadow duration-200 hover:shadow-raised">
+            <div className="flex flex-1 flex-col gap-3">
                 <CardHeader className="gap-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <Badge variant="secondary">{gig.category?.name ?? 'Umum'}</Badge>
@@ -45,7 +45,7 @@ export default function GigCard({ gig, href, applicationStatus }: GigCardProps) 
                         </div>
                     )}
 
-                    <CardTitle className="text-base leading-snug">
+                    <CardTitle className="line-clamp-2 min-h-[2.75rem] text-base leading-snug">
                         <Link
                             href={target}
                             className="rounded-sm outline-none transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
@@ -59,35 +59,39 @@ export default function GigCard({ gig, href, applicationStatus }: GigCardProps) 
                     </p>
                 </CardHeader>
 
-                <CardContent className="space-y-3">
-                    <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{gig.description}</p>
+                <CardContent className="flex flex-1 flex-col gap-3">
+                    <p className="line-clamp-2 min-h-[2.625rem] text-sm leading-relaxed text-muted-foreground">
+                        {gig.description}
+                    </p>
 
-                    <Separator />
+                    <div className="mt-auto space-y-3">
+                        <Separator />
 
-                    <div className="space-y-1.5 text-xs text-muted-foreground">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5">
-                                <MapPin className="size-3.5 shrink-0 text-primary" />
-                                <span className="truncate">{gig.location ?? 'Bisa dikerjakan dari mana saja'}</span>
-                            </span>
-                            <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-                                <Users className="size-3.5 shrink-0" />
-                                {gig.slots} orang
-                            </span>
-                        </div>
+                        <div className="space-y-1.5 text-xs text-muted-foreground">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="inline-flex min-w-0 items-center gap-1.5">
+                                    <MapPin className="size-3.5 shrink-0 text-primary" />
+                                    <span className="truncate">{gig.location ?? 'Bisa dikerjakan dari mana saja'}</span>
+                                </span>
+                                <span className="inline-flex shrink-0 items-center gap-1 font-mono tabular-nums">
+                                    <Users className="size-3.5 shrink-0" />
+                                    {gig.slots} orang
+                                </span>
+                            </div>
 
-                        {gig.schedule_note && (
-                            <p className="inline-flex items-center gap-1.5">
+                            <p className="inline-flex min-h-4 w-full items-center gap-1.5">
                                 <CalendarClock className="size-3.5 shrink-0" />
-                                <span>{gig.schedule_note}</span>
+                                <span className="truncate">{gig.schedule_note ?? 'Jadwal fleksibel'}</span>
                             </p>
-                        )}
 
-                        <div className="flex items-center justify-between pt-0.5 text-[11px]">
-                            <span>Oleh {gig.employer?.name ?? 'Pemberi Gig'}</span>
-                            {typeof gig.applications_count === 'number' && (
-                                <span className="font-mono tabular-nums">{gig.applications_count} pelamar</span>
-                            )}
+                            <div className="flex items-center justify-between pt-0.5 text-[11px]">
+                                <span className="truncate">Oleh {gig.employer?.name ?? 'Pemberi Gig'}</span>
+                                {typeof gig.applications_count === 'number' && (
+                                    <span className="shrink-0 font-mono tabular-nums">
+                                        {gig.applications_count} pelamar
+                                    </span>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </CardContent>
