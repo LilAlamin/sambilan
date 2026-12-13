@@ -349,7 +349,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
 
     const seekerLinks = user
         ? [
-              { href: '/', label: 'Beranda', icon: Home, exact: true },
+              { href: '/dashboard', label: 'Beranda', icon: Home, exact: true },
               { href: '/gigs', label: 'Cari Gig', icon: Compass, exact: false },
               { href: '/applications', label: 'Lamaran Saya', icon: FileText, exact: false },
               { href: '/chat', label: 'Chat', icon: MessageSquare, exact: false },
@@ -370,7 +370,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                 <div className="mx-auto max-w-6xl px-4 sm:px-6">
                     <Navbar aria-label="Navigasi utama">
                         <NavbarBrand asChild>
-                            <Link href="/">
+                            <Link href={user ? '/dashboard' : '/'}>
                                 <BrandMark />
                                 <span>Sambilan</span>
                             </Link>
@@ -391,7 +391,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                         <NavbarActions>
                             {user ? (
                                 <>
-                                    <Badge variant="soft" className="hidden lg:inline-flex">
+                                    <Badge variant="soft" className="hidden xl:inline-flex">
                                         <StatusDot tone="brand" />
                                         Pencari Gig
                                     </Badge>

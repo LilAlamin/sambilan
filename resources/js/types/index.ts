@@ -147,8 +147,8 @@ export type DensBadgeVariant =
 export const gigStatusMeta: Record<GigStatus, { label: string; className: string; badgeVariant: DensBadgeVariant }> = {
     open: {
         label: 'Dibuka',
-        className: 'bg-soft text-soft-foreground border-transparent',
-        badgeVariant: 'soft',
+        className: 'bg-success text-success-foreground border-transparent',
+        badgeVariant: 'success',
     },
     draft: {
         label: 'Draft',
@@ -168,8 +168,8 @@ export const applicationStatusMeta: Record<
 > = {
     pending: {
         label: 'Menunggu Review',
-        className: 'bg-highlight text-highlight-foreground border-transparent',
-        badgeVariant: 'highlight',
+        className: 'bg-warning text-warning-foreground border-transparent',
+        badgeVariant: 'warning',
     },
     shortlisted: {
         label: 'Shortlisted',
@@ -178,13 +178,13 @@ export const applicationStatusMeta: Record<
     },
     interview: {
         label: 'Tahap Interview',
-        className: 'bg-warning text-warning-foreground border-transparent',
-        badgeVariant: 'warning',
+        className: 'bg-highlight text-highlight-foreground border-transparent',
+        badgeVariant: 'highlight',
     },
     accepted: {
         label: 'Diterima',
-        className: 'bg-primary text-primary-foreground border-transparent',
-        badgeVariant: 'default',
+        className: 'bg-success text-success-foreground border-transparent',
+        badgeVariant: 'success',
     },
     rejected: {
         label: 'Belum Lolos',

@@ -55,7 +55,7 @@ export default function Index({ gigs, categories, filters, appliedStatuses = {} 
                 <header className="relative z-20 mx-auto max-w-5xl px-4 sm:px-6">
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-full border border-white/80 bg-white/95 px-4 py-2.5 shadow-lg shadow-sky-900/10 backdrop-blur sm:px-5">
                         <Link
-                            href="/"
+                            href={user ? (isEmployer ? '/employer/dashboard' : '/dashboard') : '/'}
                             className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-950 sm:text-lg"
                         >
                             <SambilanMark className="size-7 text-slate-950" />
@@ -66,9 +66,21 @@ export default function Index({ gigs, categories, filters, appliedStatuses = {} 
                             aria-label="Navigasi utama"
                             className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex"
                         >
-                            <Link href="/" className="transition hover:text-slate-950">
-                                Beranda
-                            </Link>
+                            {!user && (
+                                <Link href="/" className="transition hover:text-slate-950">
+                                    Beranda
+                                </Link>
+                            )}
+                            {user && !isEmployer && (
+                                <Link href="/dashboard" className="transition hover:text-slate-950">
+                                    Beranda
+                                </Link>
+                            )}
+                            {user && isEmployer && (
+                                <Link href="/employer/dashboard" className="transition hover:text-slate-950">
+                                    Dashboard
+                                </Link>
+                            )}
                             <Link href="/gigs" className="font-semibold text-slate-950">
                                 Cari Gig
                             </Link>
@@ -91,14 +103,9 @@ export default function Index({ gigs, categories, filters, appliedStatuses = {} 
                                 </Link>
                             )}
                             {user && isEmployer && (
-                                <>
-                                    <Link href="/employer/dashboard" className="transition hover:text-slate-950">
-                                        Dashboard
-                                    </Link>
-                                    <Link href="/employer/gigs" className="transition hover:text-slate-950">
-                                        Kelola Lowongan
-                                    </Link>
-                                </>
+                                <Link href="/employer/gigs" className="transition hover:text-slate-950">
+                                    Kelola Lowongan
+                                </Link>
                             )}
                             {user && (
                                 <Link href="/chat" className="transition hover:text-slate-950">

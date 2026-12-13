@@ -45,7 +45,7 @@ const fadeUp = {
 export default function Welcome({ featuredGigs, categories, openGigsCount }: Props) {
     const page = usePage<SharedProps>();
     const user = page.props.auth?.user ?? null;
-    const dashboardHref = user?.active_mode === 'employer' ? '/employer/dashboard' : '/gigs';
+    const dashboardHref = user?.active_mode === 'employer' ? '/employer/dashboard' : '/dashboard';
     const heroRef = useRef<HTMLElement>(null);
 
     useEffect(() => {

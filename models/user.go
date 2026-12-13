@@ -36,7 +36,7 @@ func (u *User) HomePath() string {
 		return "/employer/dashboard"
 	}
 
-	return "/gigs"
+	return "/dashboard"
 }
 
 func CurrentUser(ctx context.Context) *User {

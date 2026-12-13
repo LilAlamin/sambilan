@@ -1,7 +1,6 @@
 import { CalendarClock, Check, CheckCircle2, Info, MapPin, X, XCircle } from 'lucide-react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import type { ApplicationStatus, GigApplication } from '@/types';
 
@@ -18,24 +17,17 @@ const stageIndex: Record<ApplicationStatus, number> = {
     rejected: 3,
 };
 
-const stagePercent: Record<ApplicationStatus, number> = {
-    pending: 25,
-    shortlisted: 50,
-    interview: 75,
-    accepted: 100,
-    rejected: 100,
-};
-
 export default function ApplicationProgress({ application, compact = false }: ApplicationProgressProps) {
     const status = application.status;
     const currentIdx = stageIndex[status];
     const isRejected = status === 'rejected';
     const isAccepted = status === 'accepted';
-    const percent = stagePercent[status];
+    const isPending = status === 'pending';
+    const fillRatio = currentIdx / 3;
 
     const steps = [
-        { key: 'pending', label: 'Lamaran Terkirim', short: 'Terkirim' },
-        { key: 'shortlisted', label: 'Seleksi Awal', short: 'Shortlist' },
+        { key: 'pending', label: 'Terkirim', short: 'Terkirim' },
+        { key: 'shortlisted', label: 'Shortlist', short: 'Shortlist' },
         { key: 'interview', label: 'Interview', short: 'Interview' },
         {
             key: 'result',
@@ -44,97 +36,114 @@ export default function ApplicationProgress({ application, compact = false }: Ap
         },
     ];
 
-    const progressTone: 'primary' | 'highlight' | 'ink' = isRejected
-        ? 'ink'
-        : status === 'interview'
-          ? 'highlight'
-          : 'primary';
+    const trackFillClass = isRejected
+        ? 'bg-destructive'
+        : isAccepted
+          ? 'bg-emerald-600'
+          : isPending
+            ? 'bg-amber-500'
+            : 'bg-primary';
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
             <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
-                        Progress Lamaran
-                    </span>
+                    <span className="font-medium text-muted-foreground">Tahapan Seleksi</span>
                     <span
                         className={cn(
                             'font-semibold tabular-nums',
                             isRejected
                                 ? 'text-destructive'
                                 : isAccepted
-                                  ? 'text-primary'
-                                  : status === 'interview'
-                                    ? 'text-highlight'
-                                    : 'text-foreground',
+                                  ? 'text-emerald-700'
+                                  : isPending
+                                    ? 'text-amber-700'
+                                    : 'text-primary',
                         )}
                     >
                         {isRejected
-                            ? 'Proses Selesai · Belum Lolos'
+                            ? 'Proses selesai · Belum lolos'
                             : isAccepted
-                              ? '100% · Selamat, Diterima!'
-                              : `Tahap ${currentIdx + 1} dari 4 (${percent}%)`}
+                              ? 'Selamat, lamaranmu diterima!'
+                              : `Tahap ${currentIdx + 1} dari 4`}
                     </span>
                 </div>
 
-                <Progress
-                    value={percent}
-                    tone={progressTone}
-                    aria-label="Progress lamaran"
-                    className={isRejected ? '[&>[data-slot=progress-indicator]]:bg-destructive' : undefined}
-                />
+                {/* Connected horizontal stepper */}
+                <div className="relative pt-0.5">
+                    {/* Background connector rail spanning between center of first & last circle */}
+                    <div
+                        aria-hidden="true"
+                        className="absolute top-3.5 right-[12.5%] left-[12.5%] h-0.5 rounded-full bg-border"
+                    />
+                    {/* Active connector rail */}
+                    <div
+                        aria-hidden="true"
+                        className="absolute top-3.5 right-[12.5%] left-[12.5%] h-0.5 overflow-hidden rounded-full"
+                    >
+                        <div
+                            className={cn('h-full rounded-full transition-all duration-500', trackFillClass)}
+                            style={{ width: `${fillRatio * 100}%` }}
+                        />
+                    </div>
 
-                <ol aria-label="Tahapan lamaran" className="grid grid-cols-4 gap-2 pt-1">
-                    {steps.map((step, idx) => {
-                        const done = idx < currentIdx || (idx === 3 && isAccepted);
-                        const active = idx === currentIdx;
-                        const failed = idx === 3 && isRejected;
+                    <ol aria-label="Tahapan lamaran" className="relative grid grid-cols-4 gap-2">
+                        {steps.map((step, idx) => {
+                            const done = idx < currentIdx || (idx === 3 && isAccepted);
+                            const active = idx === currentIdx;
+                            const failed = idx === 3 && isRejected;
 
-                        let dotClass = 'border-border bg-card text-muted-foreground';
-                        let labelClass = 'text-muted-foreground';
+                            let dotClass = 'border-border bg-card text-muted-foreground';
+                            let labelClass = 'text-muted-foreground';
 
-                        if (failed) {
-                            dotClass = 'border-destructive bg-destructive text-destructive-foreground';
-                            labelClass = 'font-semibold text-destructive';
-                        } else if (done) {
-                            dotClass = 'border-primary bg-primary text-primary-foreground';
-                            labelClass = 'font-medium text-foreground';
-                        } else if (active) {
-                            dotClass =
-                                status === 'interview'
-                                    ? 'border-highlight bg-highlight text-highlight-foreground ring-4 ring-highlight/20'
-                                    : 'border-primary bg-primary text-primary-foreground ring-4 ring-primary/20';
-                            labelClass =
-                                status === 'interview' ? 'font-semibold text-highlight' : 'font-semibold text-primary';
-                        }
+                            if (failed) {
+                                dotClass = 'border-destructive bg-destructive text-destructive-foreground';
+                                labelClass = 'font-semibold text-destructive';
+                            } else if (done && isAccepted) {
+                                dotClass = 'border-emerald-600 bg-emerald-600 text-white';
+                                labelClass = 'font-medium text-emerald-800';
+                            } else if (done) {
+                                dotClass = 'border-primary bg-primary text-primary-foreground';
+                                labelClass = 'font-medium text-foreground';
+                            } else if (active) {
+                                if (isPending) {
+                                    dotClass = 'border-amber-500 bg-amber-500 text-white ring-4 ring-amber-500/20';
+                                    labelClass = 'font-semibold text-amber-800';
+                                } else {
+                                    dotClass =
+                                        'border-primary bg-primary text-primary-foreground ring-4 ring-primary/20';
+                                    labelClass = 'font-semibold text-primary';
+                                }
+                            }
 
-                        return (
-                            <li
-                                key={step.key}
-                                aria-current={active ? 'step' : undefined}
-                                className="flex flex-col items-center text-center"
-                            >
-                                <span
-                                    className={cn(
-                                        'inline-flex size-7 items-center justify-center rounded-full border font-mono text-xs font-bold transition-colors',
-                                        dotClass,
-                                    )}
+                            return (
+                                <li
+                                    key={step.key}
+                                    aria-current={active ? 'step' : undefined}
+                                    className="flex flex-col items-center text-center"
                                 >
-                                    {failed ? (
-                                        <X className="size-3.5" />
-                                    ) : done ? (
-                                        <Check className="size-3.5" />
-                                    ) : (
-                                        idx + 1
-                                    )}
-                                </span>
-                                <span className={cn('mt-1.5 text-[11px] leading-tight sm:text-xs', labelClass)}>
-                                    {compact ? step.short : step.label}
-                                </span>
-                            </li>
-                        );
-                    })}
-                </ol>
+                                    <span
+                                        className={cn(
+                                            'relative z-10 inline-flex size-7 items-center justify-center rounded-full border font-mono text-xs font-bold transition-all',
+                                            dotClass,
+                                        )}
+                                    >
+                                        {failed ? (
+                                            <X className="size-3.5" />
+                                        ) : done ? (
+                                            <Check className="size-3.5" />
+                                        ) : (
+                                            idx + 1
+                                        )}
+                                    </span>
+                                    <span className={cn('mt-1.5 text-[11px] leading-tight sm:text-xs', labelClass)}>
+                                        {compact ? step.short : step.label}
+                                    </span>
+                                </li>
+                            );
+                        })}
+                    </ol>
+                </div>
             </div>
 
             {status === 'interview' && (
@@ -169,7 +178,7 @@ export default function ApplicationProgress({ application, compact = false }: Ap
             )}
 
             {isAccepted && (
-                <Alert variant="soft">
+                <Alert variant="success">
                     <CheckCircle2 />
                     <AlertTitle>Selamat! Lamaranmu diterima oleh Pemberi Gig.</AlertTitle>
                     <AlertDescription>

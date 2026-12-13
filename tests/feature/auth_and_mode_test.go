@@ -19,7 +19,7 @@ func TestUsersCanRegisterInEitherMode(t *testing.T) {
 		"email":       {"Budi@Sambilan.id"},
 		"password":    {"rahasia123"},
 		"active_mode": {models.ModeSeeker},
-	}).AssertRedirect("/gigs").AssertAuthenticated()
+	}).AssertRedirect("/dashboard").AssertAuthenticated()
 
 	client.AssertDatabaseHas("users", db.Values{
 		"email":       "budi@sambilan.id",
@@ -47,7 +47,7 @@ func TestUsersCanLoginSwitchModeUpdateProfileAndLogout(t *testing.T) {
 	client.Post("/login", url.Values{
 		"email":    {user.Email},
 		"password": {"password"},
-	}).AssertRedirect("/gigs").AssertAuthenticatedAs(&user)
+	}).AssertRedirect("/dashboard").AssertAuthenticatedAs(&user)
 
 	client.Post("/mode-switches", url.Values{
 		"mode": {models.ModeEmployer},

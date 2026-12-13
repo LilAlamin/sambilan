@@ -39,7 +39,7 @@ function isActive(url: string, href: string, exact: boolean): boolean {
 export default function PublicLayout({ title, badge, heading, subheading, heroActions, children }: PublicLayoutProps) {
     const page = usePage<SharedProps>();
     const user = page.props.auth?.user ?? null;
-    const dashboardHref = user?.active_mode === 'employer' ? '/employer/dashboard' : '/gigs';
+    const dashboardHref = user?.active_mode === 'employer' ? '/employer/dashboard' : '/dashboard';
 
     return (
         <div className="flex min-h-screen flex-col bg-white text-slate-950 antialiased">

@@ -10,6 +10,7 @@ const alertVariants = cva(
             variant: {
                 default: 'bg-card text-card-foreground ring-1 ring-border [&>svg]:text-primary',
                 soft: 'bg-soft text-soft-foreground',
+                success: 'bg-success text-success-foreground ring-1 ring-emerald-200/80',
                 highlight:
                     'bg-highlight/12 text-foreground ring-1 ring-highlight/35 [&>svg]:text-highlight dark:bg-highlight/10',
                 warning: 'bg-warning text-warning-foreground',
