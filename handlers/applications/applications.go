@@ -31,7 +31,7 @@ func Index(r *web.Request) *web.Response {
 
 	applications, err := model.Query[models.GigApplication]().
 		WhereEq("seeker_id", user.ID).
-		With("gig.category", "gig.employer").
+		With("gig.category", "gig.employer.employer_profile").
 		Latest("created_at").
 		OrderByDesc("id").
 		Get(r)

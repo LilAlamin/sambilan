@@ -71,7 +71,7 @@ export function SeekerCardIllustration() {
         <div className="flex h-48 w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-sky-50 to-emerald-50 p-4">
             <img
                 src={seekerFreelancerImg}
-                alt="Ilustrasi pencari side gig bekerja fleksibel"
+                alt="Ilustrasi pencari sambilan bekerja fleksibel"
                 className="h-full w-auto object-contain transition-transform duration-500 group-hover:scale-105"
             />
         </div>
@@ -83,7 +83,7 @@ export function EmployerCardIllustration() {
         <div className="flex h-48 w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-50 to-sky-50 p-4">
             <img
                 src={employerHiringImg}
-                alt="Ilustrasi pemberi side gig merekrut kandidat"
+                alt="Ilustrasi pemberi sambilan merekrut kandidat"
                 className="h-full w-auto object-contain transition-transform duration-500 group-hover:scale-105"
             />
         </div>

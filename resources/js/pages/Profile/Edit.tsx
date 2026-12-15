@@ -26,11 +26,13 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
+import EmployerProfileEditor from '@/components/EmployerProfileEditor';
 import AppLayout from '@/layouts/AppLayout';
-import type { User } from '@/types';
+import type { EmployerProfile, User } from '@/types';
 
 interface Props {
     profile: User;
+    employerProfile?: EmployerProfile | null;
 }
 
 const SKILL_SUGGESTIONS = [
@@ -75,7 +77,17 @@ function parseSkills(raw: string | null): string[] {
     return list;
 }
 
-export default function Edit({ profile }: Props) {
+export default function Edit({ profile, employerProfile = null }: Props) {
+    const isEmployer = profile.active_mode === 'employer';
+
+    if (isEmployer) {
+        return <EmployerProfileEditor profile={profile} employerProfile={employerProfile} />;
+    }
+
+    return <SeekerProfileEditor profile={profile} />;
+}
+
+function SeekerProfileEditor({ profile }: { profile: User }) {
     const [name, setName] = useState(profile.name);
     const [phone, setPhone] = useState(profile.phone ?? '');
     const [location, setLocation] = useState(profile.location ?? '');
@@ -149,7 +161,7 @@ export default function Edit({ profile }: Props) {
     const availableSuggestions = SKILL_SUGGESTIONS.filter(
         (suggestion) => !skills.some((s) => s.toLowerCase() === suggestion.toLowerCase()),
     );
-    const isEmployer = profile.active_mode === 'employer';
+    const isEmployer = false;
 
     return (
         <AppLayout title="Profil Saya">
@@ -159,8 +171,8 @@ export default function Edit({ profile }: Props) {
                         Profil &amp; Keahlian
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Kelola identitas dan keahlianmu yang dilihat Pemberi Gig saat melamar atau Pelamar saat kamu
-                        membuka lowongan.
+                        Kelola identitas dan keahlianmu yang dilihat Pemberi Sambilan saat melamar atau Pelamar saat
+                        kamu membuka lowongan.
                     </p>
                 </div>
 
@@ -201,7 +213,7 @@ export default function Edit({ profile }: Props) {
                                 </Avatar>
                                 <Badge variant={isEmployer ? 'highlight' : 'soft'} className="mb-1">
                                     <StatusDot className={isEmployer ? 'bg-white' : 'bg-sky-700'} />
-                                    {isEmployer ? 'Pemberi Gig' : 'Pencari Gig'}
+                                    {isEmployer ? 'Pemberi Sambilan' : 'Pencari Sambilan'}
                                 </Badge>
                             </div>
 
@@ -264,8 +276,8 @@ export default function Edit({ profile }: Props) {
                                             <ArrowLeftRight className="size-3.5" />
                                             <span>
                                                 {isEmployer
-                                                    ? 'Beralih ke Mode Pencari Gig'
-                                                    : 'Beralih ke Mode Pemberi Gig'}
+                                                    ? 'Beralih ke Mode Pencari Sambilan'
+                                                    : 'Beralih ke Mode Pemberi Sambilan'}
                                             </span>
                                         </Button>
                                     </>

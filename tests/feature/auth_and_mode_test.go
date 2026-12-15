@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"go.laravel.com/db"
+	"go.laravel.com/webtest"
 
 	"app/database/factories"
 	"app/models"
@@ -83,4 +84,55 @@ func TestLoginRejectsWrongPassword(t *testing.T) {
 		"email":    {user.Email},
 		"password": {"salah-banget"},
 	}).AssertRedirectBackWithErrors("email").AssertGuest()
+}
+
+func TestEmployerCanCreateAndUpdateSeparateEmployerProfile(t *testing.T) {
+	client := tests.New(t)
+	user := client.Create(factories.User.State(factories.AsEmployer))
+
+	// Buat profil usaha baru tanpa menimpa data profil pencari sambilan di tabel users.
+	client.ActingAs(&user).
+		From("/profile").
+		Patch("/employer/profile", url.Values{
+			"business_name": {"Kopi Senja Solo"},
+			"business_type": {"F&B / Kuliner"},
+			"phone":         {"081234567899"},
+			"location":      {"Laweyan, Surakarta"},
+			"website":       {"https://instagram.com/kopisenjasolo"},
+			"description":   {"Kedai kopi lokal yang sering butuh barista weekend."},
+		}).
+		AssertRedirect("/profile")
+
+	client.AssertDatabaseHas("employer_profiles", db.Values{
+		"user_id":       user.ID,
+		"business_name": "Kopi Senja Solo",
+		"business_type": "F&B / Kuliner",
+		"location":      "Laweyan, Surakarta",
+	})
+
+	// Update profil usaha yang sudah ada (upsert).
+	client.ActingAs(&user).
+		From("/profile").
+		Patch("/employer/profile", url.Values{
+			"business_name": {"Kopi Senja & Roastery"},
+			"business_type": {"F&B / Kuliner"},
+			"location":      {"Banjarsari, Surakarta"},
+		}).
+		AssertRedirect("/profile")
+
+	client.AssertDatabaseHas("employer_profiles", db.Values{
+		"user_id":       user.ID,
+		"business_name": "Kopi Senja & Roastery",
+		"location":      "Banjarsari, Surakarta",
+	})
+
+	client.ActingAs(&user).
+		Get("/profile").
+		AssertOK().
+		AssertInertia("Profile/Edit").
+		AssertInertiaMatches(func(props *webtest.JSON) {
+			props.Equals("employerProfile.business_name", "Kopi Senja & Roastery").
+				Equals("profile.name", user.Name).
+				Etc()
+		})
 }

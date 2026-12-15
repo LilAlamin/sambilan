@@ -28,6 +28,7 @@ const ALL_VALUE = '__all__';
 export default function Index({ gigs, categories, filters, appliedStatuses = {} }: Props) {
     const page = usePage<SharedProps>();
     const user = page.props.auth?.user ?? null;
+    const isSuperAdmin = user?.role === 'super_admin';
     const isEmployer = user?.active_mode === 'employer';
     const flashToast = typeof page.flash?.toast === 'string' ? page.flash.toast : null;
     const statusMessage = typeof page.props.status === 'string' ? page.props.status : null;
@@ -47,7 +48,7 @@ export default function Index({ gigs, categories, filters, appliedStatuses = {} 
 
     return (
         <div className="flex min-h-screen flex-col bg-white text-slate-950 antialiased">
-            <Head title="Cari Side Gig — Sambilan" />
+            <Head title="Cari Sambilan — Sambilan" />
 
             {/* Studify-style Sky Header */}
             <section className="relative bg-gradient-to-b from-[#cbe7ee] via-[#def1f5] to-white pt-5 pb-8">
@@ -82,7 +83,7 @@ export default function Index({ gigs, categories, filters, appliedStatuses = {} 
                                 </Link>
                             )}
                             <Link href="/gigs" className="font-semibold text-slate-950">
-                                Cari Gig
+                                Cari Sambilan
                             </Link>
                             {!user && (
                                 <>
@@ -90,7 +91,7 @@ export default function Index({ gigs, categories, filters, appliedStatuses = {} 
                                         Cara Kerja
                                     </Link>
                                     <Link href="/untuk-pemberi-gig" className="transition hover:text-slate-950">
-                                        Pemberi Gig
+                                        Pemberi Sambilan
                                     </Link>
                                     <Link href="/bantuan" className="transition hover:text-slate-950">
                                         Bantuan
@@ -116,40 +117,59 @@ export default function Index({ gigs, categories, filters, appliedStatuses = {} 
 
                         <div className="flex items-center gap-2 sm:gap-2.5">
                             {user ? (
-                                <>
-                                    <Form action="/mode-switches" method="post">
-                                        {({ processing }) => (
-                                            <>
-                                                <input
-                                                    type="hidden"
-                                                    name="mode"
-                                                    value={isEmployer ? 'seeker' : 'employer'}
-                                                />
-                                                <button
-                                                    type="submit"
-                                                    disabled={processing}
-                                                    className="cursor-pointer rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 disabled:opacity-60"
-                                                >
-                                                    {isEmployer ? 'Ke Pencari Gig →' : 'Ke Pemberi Gig →'}
-                                                </button>
-                                            </>
-                                        )}
-                                    </Form>
-                                    <Link
-                                        href="/profile"
-                                        className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:inline-flex"
-                                    >
-                                        {user.name}
-                                    </Link>
-                                    <Link
-                                        href="/logout"
-                                        method="post"
-                                        as="button"
-                                        className="cursor-pointer rounded-full bg-slate-950 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 sm:text-sm"
-                                    >
-                                        Keluar
-                                    </Link>
-                                </>
+                                isSuperAdmin ? (
+                                    <>
+                                        <Link
+                                            href="/admin/dashboard"
+                                            className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 sm:text-sm"
+                                        >
+                                            Panel Admin →
+                                        </Link>
+                                        <Link
+                                            href="/logout"
+                                            method="post"
+                                            as="button"
+                                            className="cursor-pointer rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 sm:text-sm"
+                                        >
+                                            Keluar
+                                        </Link>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Form action="/mode-switches" method="post">
+                                            {({ processing }) => (
+                                                <>
+                                                    <input
+                                                        type="hidden"
+                                                        name="mode"
+                                                        value={isEmployer ? 'seeker' : 'employer'}
+                                                    />
+                                                    <button
+                                                        type="submit"
+                                                        disabled={processing}
+                                                        className="cursor-pointer rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 disabled:opacity-60"
+                                                    >
+                                                        {isEmployer ? 'Ke Pencari Sambilan →' : 'Ke Pemberi Sambilan →'}
+                                                    </button>
+                                                </>
+                                            )}
+                                        </Form>
+                                        <Link
+                                            href="/profile"
+                                            className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:inline-flex"
+                                        >
+                                            {user.name}
+                                        </Link>
+                                        <Link
+                                            href="/logout"
+                                            method="post"
+                                            as="button"
+                                            className="cursor-pointer rounded-full bg-slate-950 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 sm:text-sm"
+                                        >
+                                            Keluar
+                                        </Link>
+                                    </>
+                                )
                             ) : (
                                 <>
                                     <Link
@@ -186,11 +206,11 @@ export default function Index({ gigs, categories, filters, appliedStatuses = {} 
                 <div className="mx-auto max-w-4xl px-4 pt-10 pb-8 text-center sm:px-6 sm:pt-12">
                     <span className="inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/85 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-xs backdrop-blur">
                         <span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
-                        <span>{gigs.length} lowongan side gig tersedia</span>
+                        <span>{gigs.length} lowongan sambilan tersedia</span>
                     </span>
 
                     <h1 className="mt-4 text-3xl font-bold tracking-[-0.035em] text-slate-950 sm:text-5xl">
-                        Jelajahi Side Gig
+                        Jelajahi Sambilan
                     </h1>
                     <p className="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
                         Temukan pekerjaan sambilan lokal maupun remote sesuai keahlian, lokasi, dan waktu luangmu.
@@ -366,7 +386,7 @@ export default function Index({ gigs, categories, filters, appliedStatuses = {} 
                             Belum ada lowongan yang cocok dengan filter tersebut.
                         </p>
                         <p className="mt-1 text-sm text-slate-600">
-                            Coba ubah kata kunci atau reset filter untuk melihat semua side gig.
+                            Coba ubah kata kunci atau reset filter untuk melihat semua sambilan.
                         </p>
                         {hasActiveFilter && (
                             <Link
@@ -387,7 +407,7 @@ export default function Index({ gigs, categories, filters, appliedStatuses = {} 
                         <span>Sambilan</span>
                     </div>
                     <p className="text-xs text-slate-500">
-                        Platform side gig lokal &amp; remote — satu akun untuk mencari dan membuka peluang kerja
+                        Platform kerja sambilan lokal &amp; remote — satu akun untuk mencari dan membuka peluang kerja
                         sambilan.
                     </p>
                 </div>

@@ -43,4 +43,3 @@ func createChatTables(ctx context.Context) error {
 		table.Index("conversation_id", "created_at")
 	})
 }
-

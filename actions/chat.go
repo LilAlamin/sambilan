@@ -78,4 +78,3 @@ func MarkConversationRead(ctx context.Context, conversationID int64, userID int6
 
 	return err
 }
-

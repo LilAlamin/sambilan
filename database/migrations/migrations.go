@@ -12,4 +12,7 @@ var All = []db.Migration{
 	{Name: "2026_12_05_000004_create_gig_applications_table", Run: createGigApplicationsTable},
 	{Name: "2026_12_05_000005_add_interview_fields_to_gig_applications_table", Run: addInterviewFieldsToGigApplicationsTable},
 	{Name: "2026_12_05_000006_create_chat_tables", Run: createChatTables},
+	{Name: "2026_12_15_000007_create_employer_profiles_table", Run: createEmployerProfilesTable},
+	{Name: "2026_12_16_000008_add_role_and_suspension_to_users_table", Run: addRoleAndSuspensionToUsersTable},
+	{Name: "2026_12_16_000009_add_moderation_to_gigs_table", Run: addModerationToGigsTable},
 }

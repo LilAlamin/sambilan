@@ -35,7 +35,7 @@ func Index(r *web.Request) *web.Response {
 
 	gigs, err := model.Query[models.Gig]().
 		Scope(models.OpenGigs).
-		With("category", "employer").
+		With("category", "employer.employer_profile").
 		WithCount("applications").
 		When(filters.Q != "", func(q *model.Builder[models.Gig]) *model.Builder[models.Gig] {
 			pattern := "%" + filters.Q + "%"
@@ -92,7 +92,7 @@ func Index(r *web.Request) *web.Response {
 
 func Show(r *web.Request) *web.Response {
 	gig, err := model.Query[models.Gig]().
-		With("category", "employer").
+		With("category", "employer.employer_profile").
 		WithCount("applications").
 		FromRoute(r, "gig")
 	if err != nil {
@@ -100,7 +100,11 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	user := models.CurrentUser(r)
-	if gig.Status == models.GigDraft && (user == nil || user.ID != gig.EmployerID) {
+	canInspectHidden := user != nil && (user.ID == gig.EmployerID || user.IsSuperAdmin())
+	if (gig.Status == models.GigDraft || gig.Status == models.GigTakenDown) && !canInspectHidden {
+		return web.Abort(http.StatusNotFound)
+	}
+	if gig.Employer != nil && gig.Employer.IsSuspended() && !canInspectHidden {
 		return web.Abort(http.StatusNotFound)
 	}
 

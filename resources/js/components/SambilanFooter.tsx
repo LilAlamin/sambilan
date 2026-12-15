@@ -50,14 +50,14 @@ export default function SambilanFooter({ className }: SambilanFooterProps) {
                     {/* Column 1 */}
                     <div className="space-y-4">
                         <span className="inline-flex items-center rounded-full bg-[#F5F2EB] px-3.5 py-1 text-xs font-semibold tracking-tight text-slate-900">
-                            lagi cari gig?
+                            lagi cari sambilan?
                         </span>
                         <div className="flex flex-col items-start gap-1.5">
                             <Link
                                 href="/gigs"
                                 className="text-lg font-bold tracking-[-0.02em] text-white transition-opacity hover:opacity-80 sm:text-xl"
                             >
-                                jelajahi side gig aktif
+                                jelajahi sambilan aktif
                             </Link>
                             <Link
                                 href="/untuk-pemberi-gig"
@@ -180,15 +180,15 @@ export default function SambilanFooter({ className }: SambilanFooterProps) {
                         />
                         <text
                             x="55"
-                            y="47"
+                            y="46"
                             textAnchor="middle"
                             fill="#F5F2EB"
-                            fontSize="16"
+                            fontSize="11"
                             fontWeight="800"
                             fontFamily="Figtree, sans-serif"
-                            letterSpacing="0.04em"
+                            letterSpacing="0.03em"
                         >
-                            GIG!
+                            SAMBILAN
                         </text>
                     </svg>
 

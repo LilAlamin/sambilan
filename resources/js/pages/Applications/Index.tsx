@@ -38,6 +38,7 @@ import {
     applicationStatusMeta,
     formatBudget,
     formatIDR,
+    getEmployerDisplayName,
     type GigApplication,
     workTypeLabels,
 } from '@/types';
@@ -168,13 +169,13 @@ export default function Index({ applications }: Props) {
                         Progress Lamaran Saya
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Pantau tahapan seleksi, jadwal interview, dan status penerimaan setiap side gig.
+                        Pantau tahapan seleksi, jadwal interview, dan status penerimaan setiap kerja sambilan.
                     </p>
                 </div>
                 <Button asChild variant="ink">
                     <Link href="/gigs">
                         <Compass className="size-4" />
-                        <span>Cari Side Gig Lain</span>
+                        <span>Cari Sambilan Lain</span>
                     </Link>
                 </Button>
             </div>
@@ -240,7 +241,7 @@ export default function Index({ applications }: Props) {
                             type="search"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Cari lowongan atau pemberi gig..."
+                            placeholder="Cari lowongan atau pemberi sambilan..."
                             aria-label="Cari lamaran"
                             className="h-10 rounded-full"
                         />
@@ -306,7 +307,7 @@ export default function Index({ applications }: Props) {
                                                         )}
                                                     </span>
                                                     <span>&middot;</span>
-                                                    <span>{app.gig.employer?.name ?? 'Pemberi Gig'}</span>
+                                                    <span>{getEmployerDisplayName(app.gig.employer)}</span>
                                                     {app.gig.location && (
                                                         <>
                                                             <span>&middot;</span>
@@ -340,7 +341,7 @@ export default function Index({ applications }: Props) {
                                                             {processing
                                                                 ? 'Membuka...'
                                                                 : isPriority
-                                                                  ? 'Chat Pemberi Gig'
+                                                                  ? 'Chat Pemberi Sambilan'
                                                                   : 'Chat'}
                                                         </span>
                                                     </Button>
@@ -451,13 +452,13 @@ export default function Index({ applications }: Props) {
                         </p>
                         <p className="text-sm text-muted-foreground">
                             {applications.length === 0
-                                ? 'Mulai jelajahi lowongan side gig lokal dan remote yang cocok untukmu.'
+                                ? 'Mulai jelajahi lowongan kerja sambilan lokal dan remote yang cocok untukmu.'
                                 : 'Coba ganti tab status atau kosongkan pencarian untuk melihat semua lamaranmu.'}
                         </p>
                         {applications.length === 0 ? (
                             <Button asChild variant="ink" className="mt-3">
                                 <Link href="/gigs">
-                                    <span>Jelajahi Side Gig</span>
+                                    <span>Jelajahi Sambilan</span>
                                     <ArrowRight className="size-4" />
                                 </Link>
                             </Button>

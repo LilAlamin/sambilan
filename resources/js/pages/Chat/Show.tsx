@@ -341,7 +341,7 @@ export default function Show({ conversation, messages: initialMessages }: Props)
                                         enterKeyHint="send"
                                         onChange={(e) => handleInputChange(e.target.value)}
                                         onBlur={handleStopTyping}
-                                        placeholder="Tulis pesan untuk pemberi/pencari gig..."
+                                        placeholder="Tulis pesan untuk pemberi/pencari sambilan..."
                                         aria-invalid={Boolean(errors.body)}
                                         className="h-11 rounded-full px-4"
                                     />

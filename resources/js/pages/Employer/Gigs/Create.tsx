@@ -24,7 +24,7 @@ export default function Create({ categories }: Props) {
 
                 <Card className="rounded-3xl p-1 sm:p-3">
                     <CardHeader>
-                        <CardTitle className="text-2xl font-bold tracking-[-0.03em]">Pasang Side Gig Baru</CardTitle>
+                        <CardTitle className="text-2xl font-bold tracking-[-0.03em]">Pasang Sambilan Baru</CardTitle>
                         <CardDescription>
                             Isi detail pekerjaan sambilan, lokasi atau sifat remote, dan kisaran bayarannya.
                         </CardDescription>

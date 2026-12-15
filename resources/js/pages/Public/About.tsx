@@ -39,7 +39,7 @@ export default function About({ openGigsCount = 0 }: Props) {
                 {[
                     { label: 'Wilayah Fokus Onsite', value: 'Soloraya' },
                     { label: 'Cakupan Proyek Remote', value: 'se-Indonesia' },
-                    { label: 'Side Gig Aktif Saat Ini', value: String(openGigsCount) },
+                    { label: 'Sambilan Aktif Saat Ini', value: String(openGigsCount) },
                 ].map((stat) => (
                     <Card key={stat.label} className="gap-1 text-center">
                         <CardContent className="pt-2">
@@ -80,18 +80,18 @@ export default function About({ openGigsCount = 0 }: Props) {
                             Siap bergabung di ekosistem Sambilan?
                         </h2>
                         <p className="text-sm leading-relaxed text-slate-600">
-                            Jelajahi lowongan aktif hari ini atau pasang kebutuhan side gig untuk usaha dan event-mu.
+                            Jelajahi lowongan aktif hari ini atau pasang kebutuhan sambilan untuk usaha dan event-mu.
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-3">
                         <Button asChild variant="ink" size="lg">
                             <Link href="/gigs">
-                                <span>Jelajahi Side Gig</span>
+                                <span>Jelajahi Sambilan</span>
                                 <ArrowRight className="size-4" />
                             </Link>
                         </Button>
                         <Button asChild variant="outline" size="lg">
-                            <Link href="/untuk-pemberi-gig">Untuk Pemberi Gig</Link>
+                            <Link href="/untuk-pemberi-gig">Untuk Pemberi Sambilan</Link>
                         </Button>
                     </div>
                 </div>

@@ -68,7 +68,7 @@ const gigExamples = [
 export default function ForEmployers({ openGigsCount = 0 }: Props) {
     return (
         <PublicLayout
-            title="Untuk Pemberi Gig"
+            title="Untuk Pemberi Sambilan"
             badge="Solusi Rekrutmen Cepat UMKM & EO"
             heading="Temukan bantuan kerja sambilan yang tepat tanpa ribet."
             subheading="Dari kedai kopi, toko lokal, penyelenggara event di Soloraya, hingga proyek digital remote — rekrut pekerja harian & freelancer langsung dari satu workspace."
@@ -77,11 +77,11 @@ export default function ForEmployers({ openGigsCount = 0 }: Props) {
                     <Button asChild variant="ink" size="lg">
                         <Link href="/employer/gigs/create">
                             <Briefcase className="size-4" />
-                            <span>Pasang Side Gig Sekarang</span>
+                            <span>Pasang Sambilan Sekarang</span>
                         </Link>
                     </Button>
                     <Button asChild variant="outline" size="lg">
-                        <Link href="/register">Daftar Akun Pemberi Gig</Link>
+                        <Link href="/register">Daftar Akun Pemberi Sambilan</Link>
                     </Button>
                 </>
             }
@@ -112,7 +112,7 @@ export default function ForEmployers({ openGigsCount = 0 }: Props) {
                     <div>
                         <Badge variant="soft">Inspirasi Lowongan</Badge>
                         <h2 className="mt-2 text-2xl font-bold tracking-[-0.03em] text-slate-950 sm:text-3xl">
-                            Jenis pekerjaan yang paling sering dicari pemberi gig
+                            Jenis pekerjaan yang paling sering dicari pemberi sambilan
                         </h2>
                     </div>
                     <p className="font-mono text-xs font-semibold text-slate-500">

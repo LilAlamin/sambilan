@@ -190,6 +190,10 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if gig.Status == models.GigTakenDown {
+		return web.Invalid("status", "Lowongan ini diturunkan oleh admin dan tidak dapat diubah kembali menjadi aktif.")
+	}
+
 	form, err := r.Validate[SaveGig]()
 	if err != nil {
 		return web.Fail(err)

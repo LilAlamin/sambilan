@@ -155,7 +155,8 @@ export default function ApplicationProgress({ application, compact = false }: Ap
                             <div>
                                 <dt className="inline font-semibold text-foreground">Jadwal: </dt>
                                 <dd className="inline text-muted-foreground">
-                                    {application.interview_schedule ?? 'Menunggu konfirmasi jadwal dari pemberi gig'}
+                                    {application.interview_schedule ??
+                                        'Menunggu konfirmasi jadwal dari pemberi sambilan'}
                                 </dd>
                             </div>
                             {application.interview_location && (
@@ -169,7 +170,7 @@ export default function ApplicationProgress({ application, compact = false }: Ap
                         </dl>
                         {application.employer_note && (
                             <p className="w-full rounded-lg bg-card/90 p-2.5 text-xs leading-relaxed text-foreground ring-1 ring-border/70">
-                                <span className="font-semibold">Catatan Pemberi Gig: </span>
+                                <span className="font-semibold">Catatan Pemberi Sambilan: </span>
                                 {application.employer_note}
                             </p>
                         )}
@@ -180,11 +181,11 @@ export default function ApplicationProgress({ application, compact = false }: Ap
             {isAccepted && (
                 <Alert variant="success">
                     <CheckCircle2 />
-                    <AlertTitle>Selamat! Lamaranmu diterima oleh Pemberi Gig.</AlertTitle>
+                    <AlertTitle>Selamat! Lamaranmu diterima oleh Pemberi Sambilan.</AlertTitle>
                     <AlertDescription>
                         {application.employer_note
                             ? application.employer_note
-                            : 'Pemberi gig akan segera menghubungimu untuk briefing dan mulai kerja.'}
+                            : 'Pemberi sambilan akan segera menghubungimu untuk briefing dan mulai kerja.'}
                     </AlertDescription>
                 </Alert>
             )}
@@ -202,7 +203,7 @@ export default function ApplicationProgress({ application, compact = false }: Ap
             {!isAccepted && !isRejected && status !== 'interview' && application.employer_note && (
                 <Alert variant="default">
                     <Info />
-                    <AlertTitle>Catatan Pemberi Gig</AlertTitle>
+                    <AlertTitle>Catatan Pemberi Sambilan</AlertTitle>
                     <AlertDescription>{application.employer_note}</AlertDescription>
                 </Alert>
             )}

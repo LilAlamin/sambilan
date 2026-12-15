@@ -28,7 +28,7 @@ const seekerSteps = [
     },
     {
         step: '02',
-        title: 'Filter Side Gig Sesuai Waktu',
+        title: 'Filter Sambilan Sesuai Waktu',
         desc: 'Cari pekerjaan onsite dekat lokasimu, hybrid, atau 100% remote. Bandingkan kisaran bayaran per jam, per hari, maupun borongan secara transparan.',
         icon: Search,
     },
@@ -49,8 +49,8 @@ const seekerSteps = [
 const employerSteps = [
     {
         step: '01',
-        title: 'Aktifkan Mode Pemberi Gig',
-        desc: 'Cukup satu klik untuk berpindah ke Workspace Pemberi Gig dengan Sidebar khusus — tanpa perlu membuat akun terpisah.',
+        title: 'Aktifkan Mode Pemberi Sambilan',
+        desc: 'Cukup satu klik untuk berpindah ke Workspace Pemberi Sambilan dengan Sidebar khusus — tanpa perlu membuat akun terpisah.',
         icon: Briefcase,
     },
     {
@@ -108,7 +108,7 @@ export default function HowItWorks() {
                 <>
                     <Button asChild variant="ink" size="lg">
                         <Link href="/gigs">
-                            <span>Jelajahi Side Gig</span>
+                            <span>Jelajahi Sambilan</span>
                             <ArrowRight className="size-4" />
                         </Link>
                     </Button>
@@ -124,11 +124,11 @@ export default function HowItWorks() {
                     <TabsList className="h-12 p-1.5">
                         <TabsTrigger value="seeker" className="gap-2 px-5">
                             <Compass className="size-4" />
-                            <span>Alur Pencari Gig</span>
+                            <span>Alur Pencari Sambilan</span>
                         </TabsTrigger>
                         <TabsTrigger value="employer" className="gap-2 px-5">
                             <Briefcase className="size-4" />
-                            <span>Alur Pemberi Gig</span>
+                            <span>Alur Pemberi Sambilan</span>
                         </TabsTrigger>
                     </TabsList>
 
@@ -196,8 +196,8 @@ export default function HowItWorks() {
                         Selalu tahu posisi lamaranmu di setiap tahap
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                        Tidak ada lagi lamaran yang menggantung tanpa kabar. Setiap perubahan status dari pemberi gig
-                        langsung tampil di progress tracker kamu.
+                        Tidak ada lagi lamaran yang menggantung tanpa kabar. Setiap perubahan status dari pemberi
+                        sambilan langsung tampil di progress tracker kamu.
                     </p>
                 </div>
 
@@ -206,7 +206,7 @@ export default function HowItWorks() {
                         {
                             num: '1',
                             label: 'Lamaran Terkirim',
-                            note: 'Profil & catatanmu masuk ke dashboard pemberi gig.',
+                            note: 'Profil & catatanmu masuk ke dashboard pemberi sambilan.',
                         },
                         { num: '2', label: 'Shortlist', note: 'Kamu masuk daftar kandidat prioritas yang cocok.' },
                         {

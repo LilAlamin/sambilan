@@ -12,6 +12,7 @@ import (
 
 	"app/database/factories"
 	"app/events"
+	"app/models"
 	"app/tests"
 )
 
@@ -78,3 +79,64 @@ func TestSeekerAndEmployerCanChatAndBroadcastMessages(t *testing.T) {
 		AssertNotFound()
 }
 
+func TestChatInboxFiltersByActiveUserMode(t *testing.T) {
+	client := tests.New(t)
+
+	dualUser := client.Create(factories.User.State(factories.AsSeeker))
+	otherEmployer := client.Create(factories.User.State(factories.AsEmployer))
+	otherSeeker := client.Create(factories.User.State(factories.AsSeeker))
+
+	otherEmployerGig := client.Create(factories.Gig.For("employer", otherEmployer))
+	myGig := client.Create(factories.Gig.For("employer", dualUser))
+
+	seekerApp := client.Create(factories.GigApplication.For("gig", otherEmployerGig).For("seeker", dualUser))
+	employerApp := client.Create(factories.GigApplication.For("gig", myGig).For("seeker", otherSeeker))
+
+	seekerConvID := client.ActingAs(&dualUser).
+		Post(fmt.Sprintf("/applications/%d/chat", seekerApp.ID), nil).
+		AssertOK().
+		Prop[int64]("conversation.id")
+
+	employerConvID := client.ActingAs(&otherSeeker).
+		Post(fmt.Sprintf("/applications/%d/chat", employerApp.ID), nil).
+		AssertOK().
+		Prop[int64]("conversation.id")
+
+	// Mode Pencari Sambilan: hanya melihat chat lamaran sendiri & dashboard hanya memuat percakapan seeker.
+	client.ActingAs(&dualUser).
+		Get("/chat").
+		AssertOK().
+		AssertInertia("Chat/Index").
+		AssertInertiaMatches(func(props *webtest.JSON) {
+			props.Count("conversations", 1).
+				Equals("conversations.0.id", seekerConvID).
+				Etc()
+		})
+
+	client.ActingAs(&dualUser).
+		Get("/dashboard").
+		AssertOK().
+		AssertInertia("Seeker/Dashboard").
+		AssertInertiaMatches(func(props *webtest.JSON) {
+			props.Count("recentConversations", 1).
+				Equals("recentConversations.0.id", seekerConvID).
+				Etc()
+		})
+
+	// Switch ke Mode Pemberi Sambilan: hanya melihat chat pelamar di lowongan milik sendiri.
+	client.ActingAs(&dualUser).
+		Post("/mode-switches", url.Values{"mode": {models.ModeEmployer}}).
+		AssertRedirect("/employer/dashboard")
+
+	dualUser.ActiveMode = models.ModeEmployer
+
+	client.ActingAs(&dualUser).
+		Get("/chat").
+		AssertOK().
+		AssertInertia("Chat/Index").
+		AssertInertiaMatches(func(props *webtest.JSON) {
+			props.Count("conversations", 1).
+				Equals("conversations.0.id", employerConvID).
+				Etc()
+		})
+}

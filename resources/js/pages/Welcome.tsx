@@ -78,7 +78,7 @@ export default function Welcome({ featuredGigs, categories, openGigsCount }: Pro
     return (
         <MotionConfig reducedMotion="user">
             <div className="min-h-screen bg-white text-slate-950 antialiased">
-                <Head title="Sambilan — Cari & Pasang Side Gig Fleksibel" />
+                <Head title="Sambilan — Cari & Pasang Kerja Sambilan Fleksibel" />
 
                 {/* Studify-inspired Full-Bleed Sky Hero Section */}
                 <section ref={heroRef} className="relative overflow-hidden bg-[#cbe7ee] pt-5">
@@ -108,13 +108,13 @@ export default function Welcome({ featuredGigs, categories, openGigsCount }: Pro
                                     Beranda
                                 </Link>
                                 <Link href="/gigs" className="transition hover:text-slate-950">
-                                    Cari Gig
+                                    Cari Sambilan
                                 </Link>
                                 <Link href="/cara-kerja" className="transition hover:text-slate-950">
                                     Cara Kerja
                                 </Link>
                                 <Link href="/untuk-pemberi-gig" className="transition hover:text-slate-950">
-                                    Pemberi Gig
+                                    Pemberi Sambilan
                                 </Link>
                                 <Link href="/bantuan" className="transition hover:text-slate-950">
                                     Bantuan
@@ -172,7 +172,7 @@ export default function Welcome({ featuredGigs, categories, openGigsCount }: Pro
                             <TrustAvatars />
                             <span>
                                 Dipercaya 1.500+ Pengguna • <strong className="text-slate-950">{openGigsCount}</strong>{' '}
-                                Gig Aktif
+                                Sambilan Aktif
                             </span>
                         </motion.div>
 
@@ -187,8 +187,8 @@ export default function Welcome({ featuredGigs, categories, openGigsCount }: Pro
                             variants={fadeUp}
                             className="mx-auto mt-3.5 max-w-xl text-sm font-medium leading-relaxed text-slate-700 sm:text-base"
                         >
-                            Platform side gig lokal hingga remote untuk anak muda &amp; pemilik usaha. Satu akun untuk
-                            melamar kerja sambilan maupun merekrut bantuan cepat.
+                            Platform kerja sambilan lokal hingga remote untuk anak muda &amp; pemilik usaha. Satu akun
+                            untuk melamar kerja sambilan maupun merekrut bantuan cepat.
                         </motion.p>
 
                         <motion.div variants={fadeUp} className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -197,7 +197,7 @@ export default function Welcome({ featuredGigs, categories, openGigsCount }: Pro
                                     href="/gigs"
                                     className="inline-flex min-h-12 items-center gap-2 rounded-full bg-slate-950 px-7 text-sm font-semibold text-white shadow-md shadow-slate-950/20 transition hover:bg-slate-800"
                                 >
-                                    <span>Jelajahi Side Gig</span>
+                                    <span>Jelajahi Sambilan</span>
                                     <ArrowRight className="size-4" />
                                 </Link>
                             </motion.div>
@@ -287,7 +287,7 @@ export default function Welcome({ featuredGigs, categories, openGigsCount }: Pro
                             Satu Akun, Dua Pengalaman
                         </span>
                         <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl">
-                            Dirancang untuk Pencari Gig &amp; Pemberi Gig
+                            Dirancang untuk Pencari Sambilan &amp; Pemberi Sambilan
                         </h2>
                         <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
                             Berpindah mode kapan saja dalam satu klik tanpa perlu membuat akun terpisah.
@@ -307,7 +307,7 @@ export default function Welcome({ featuredGigs, categories, openGigsCount }: Pro
                                 <SeekerCardIllustration />
                                 <div className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
                                     <Compass className="size-3.5" />
-                                    Mode Pencari Side Gig
+                                    Mode Pencari Sambilan
                                 </div>
                                 <h3 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-slate-950">
                                     Pilih pekerjaan sesuai jadwal &amp; skill-mu
@@ -347,7 +347,7 @@ export default function Welcome({ featuredGigs, categories, openGigsCount }: Pro
                                 <EmployerCardIllustration />
                                 <div className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-800">
                                     <Briefcase className="size-3.5" />
-                                    Mode Pemberi Side Gig
+                                    Mode Pemberi Sambilan
                                 </div>
                                 <h3 className="mt-3 text-2xl font-bold tracking-[-0.02em] text-slate-950">
                                     Rekrut bantuan cepat tanpa proses berbelit
@@ -363,7 +363,7 @@ export default function Welcome({ featuredGigs, categories, openGigsCount }: Pro
                                     href="/employer/gigs/create"
                                     className="inline-flex min-h-11 items-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-semibold text-white transition hover:bg-slate-800"
                                 >
-                                    <span>Pasang Side Gig</span>
+                                    <span>Pasang Sambilan</span>
                                     <ArrowRight className="size-4" />
                                 </Link>
                                 <Link
@@ -455,7 +455,7 @@ export default function Welcome({ featuredGigs, categories, openGigsCount }: Pro
                     >
                         <div>
                             <h2 className="text-2xl font-bold tracking-[-0.03em] text-slate-950 sm:text-3xl">
-                                Side Gig Terbaru Siap Dilamar
+                                Sambilan Terbaru Siap Dilamar
                             </h2>
                             <p className="mt-1 text-sm text-slate-600">
                                 Gabungan pekerjaan lokal di lapangan dan proyek digital remote.

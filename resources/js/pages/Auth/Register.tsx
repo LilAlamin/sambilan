@@ -14,7 +14,7 @@ export default function Register() {
     return (
         <AuthLayout
             title="Daftar Akun"
-            heading="Mulai perjalanan side gig fleksibelmu"
+            heading="Mulai perjalanan kerja sambilan fleksibelmu"
             subheading="Satu akun untuk melamar pekerjaan lokal maupun merekrut bantuan cepat."
         >
             <div className="text-center">
@@ -41,7 +41,7 @@ export default function Register() {
                                     )}
                                 >
                                     <Compass className="size-3.5 text-[#5F70FF]" />
-                                    <span>Pencari Gig</span>
+                                    <span>Pencari Sambilan</span>
                                 </button>
                                 <button
                                     type="button"
@@ -55,7 +55,7 @@ export default function Register() {
                                     )}
                                 >
                                     <Briefcase className="size-3.5 text-[#5F70FF]" />
-                                    <span>Pemberi Gig</span>
+                                    <span>Pemberi Sambilan</span>
                                 </button>
                             </div>
                             {errors.active_mode && (

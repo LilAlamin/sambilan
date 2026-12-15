@@ -10,5 +10,6 @@ type Category struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 
-	Gigs []Gig `json:"gigs,omitzero" model:"has_many"`
+	Gigs      []Gig `json:"gigs,omitzero" model:"has_many"`
+	GigsCount *int  `json:"gigs_count,omitzero" model:"count"`
 }

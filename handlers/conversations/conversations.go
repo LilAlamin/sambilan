@@ -2,6 +2,7 @@ package conversations
 
 import (
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
@@ -17,8 +18,23 @@ func Index(r *web.Request) *web.Response {
 		WhereEq("user_id", user.ID).
 		Select("conversation_id")
 
+	var modeAppIDs *db.Query
+	if user.ActiveMode == models.ModeEmployer {
+		employerGigIDs := model.Query[models.Gig]().
+			WhereEq("employer_id", user.ID).
+			Select("id")
+		modeAppIDs = model.Query[models.GigApplication]().
+			WhereIn("gig_id", employerGigIDs).
+			Select("id")
+	} else {
+		modeAppIDs = model.Query[models.GigApplication]().
+			WhereEq("seeker_id", user.ID).
+			Select("id")
+	}
+
 	conversations, err := model.Query[models.Conversation]().
 		WhereIn("id", myConvIDs).
+		WhereIn("gig_application_id", modeAppIDs).
 		With("gig_application.gig", "participants.user").
 		WithQuery("messages", func(q *model.Builder[models.Message]) *model.Builder[models.Message] {
 			return q.With("sender").OrderByDesc("id").Limit(1)
@@ -89,4 +105,3 @@ func Show(r *web.Request) *web.Response {
 		"messages":     messages,
 	})
 }
-

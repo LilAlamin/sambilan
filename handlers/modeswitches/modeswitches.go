@@ -33,9 +33,9 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	if form.Mode == models.ModeEmployer {
-		inertia.Flash(r, "toast", "Beralih ke mode Pemberi Gig.")
+		inertia.Flash(r, "toast", "Beralih ke mode Pemberi Sambilan.")
 	} else {
-		inertia.Flash(r, "toast", "Beralih ke mode Pencari Gig.")
+		inertia.Flash(r, "toast", "Beralih ke mode Pencari Sambilan.")
 	}
 
 	return web.Redirect(user.HomePath())

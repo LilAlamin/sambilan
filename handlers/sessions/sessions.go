@@ -57,6 +57,14 @@ func Store(r *web.Request) *web.Response {
 	_ = rate.Clear(r, key)
 
 	user := models.CurrentUser(r)
+	if user.IsSuspended() {
+		reason := "Akun kamu sedang dibekukan oleh admin Sambilan."
+		if user.SuspendedReason != nil && *user.SuspendedReason != "" {
+			reason = "Akun kamu dibekukan: " + *user.SuspendedReason
+		}
+		_ = auth.Logout(r)
+		return web.Invalid("email", reason)
+	}
 
 	return auth.RedirectIntended(user.HomePath())
 }

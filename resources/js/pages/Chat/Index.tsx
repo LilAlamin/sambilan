@@ -23,6 +23,7 @@ function getInitials(name: string): string {
 
 export default function Index({ conversations }: Props) {
     const user = usePage<SharedProps>().props.auth?.user ?? null;
+    const isEmployer = user?.active_mode === 'employer';
 
     return (
         <AppLayout title="Chat">
@@ -32,7 +33,9 @@ export default function Index({ conversations }: Props) {
                         Pesan &amp; Chat
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Diskusikan detail pekerjaan, jadwal interview, dan kesepakatan langsung secara real-time.
+                        {isEmployer
+                            ? 'Percakapan dengan pelamar pada sambilan yang kamu pasang secara real-time.'
+                            : 'Percakapan dengan pemberi sambilan dari lamaran yang kamu kirim secara real-time.'}
                     </p>
                 </div>
                 {conversations.length > 0 && (
@@ -116,7 +119,9 @@ export default function Index({ conversations }: Props) {
                         <MessageSquare className="size-6 text-primary" />
                         <p className="text-base font-semibold text-foreground">Belum ada percakapan.</p>
                         <p className="text-sm text-muted-foreground">
-                            Mulai chat dari halaman Progress Lamaran (Pencari Gig) atau Daftar Pelamar (Pemberi Gig).
+                            {isEmployer
+                                ? 'Mulai chat dari halaman Daftar Pelamar pada lowongan sambilan yang kamu buka.'
+                                : 'Mulai chat dari halaman Progress Lamaran untuk menghubungi pemberi sambilan.'}
                         </p>
                     </CardContent>
                 </Card>

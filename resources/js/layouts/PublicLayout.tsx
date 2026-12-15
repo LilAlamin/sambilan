@@ -25,9 +25,9 @@ interface PublicLayoutProps {
 
 const navLinks = [
     { href: '/', label: 'Beranda', exact: true },
-    { href: '/gigs', label: 'Cari Gig', exact: false },
+    { href: '/gigs', label: 'Cari Sambilan', exact: false },
     { href: '/cara-kerja', label: 'Cara Kerja', exact: true },
-    { href: '/untuk-pemberi-gig', label: 'Pemberi Gig', exact: true },
+    { href: '/untuk-pemberi-gig', label: 'Pemberi Sambilan', exact: true },
     { href: '/bantuan', label: 'Bantuan', exact: true },
 ];
 
@@ -39,7 +39,12 @@ function isActive(url: string, href: string, exact: boolean): boolean {
 export default function PublicLayout({ title, badge, heading, subheading, heroActions, children }: PublicLayoutProps) {
     const page = usePage<SharedProps>();
     const user = page.props.auth?.user ?? null;
-    const dashboardHref = user?.active_mode === 'employer' ? '/employer/dashboard' : '/dashboard';
+    const isSuperAdmin = user?.role === 'super_admin';
+    const dashboardHref = isSuperAdmin
+        ? '/admin/dashboard'
+        : user?.active_mode === 'employer'
+          ? '/employer/dashboard'
+          : '/dashboard';
 
     return (
         <div className="flex min-h-screen flex-col bg-white text-slate-950 antialiased">
@@ -81,17 +86,19 @@ export default function PublicLayout({ title, badge, heading, subheading, heroAc
                         <div className="flex items-center gap-2 sm:gap-3">
                             {user ? (
                                 <>
-                                    <Link
-                                        href="/chat"
-                                        className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:inline-flex"
-                                    >
-                                        Chat
-                                    </Link>
+                                    {!isSuperAdmin && (
+                                        <Link
+                                            href="/chat"
+                                            className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:inline-flex"
+                                        >
+                                            Chat
+                                        </Link>
+                                    )}
                                     <Link
                                         href={dashboardHref}
                                         className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
                                     >
-                                        <span>Buka Aplikasi</span>
+                                        <span>{isSuperAdmin ? 'Panel Admin' : 'Buka Aplikasi'}</span>
                                         <ArrowRight className="size-3.5" />
                                     </Link>
                                 </>

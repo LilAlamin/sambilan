@@ -13,7 +13,7 @@ export default function Login() {
     return (
         <AuthLayout
             title="Masuk"
-            heading="Kelola side gig lebih mudah & cepat"
+            heading="Kelola kerja sambilan lebih mudah & cepat"
             subheading="Pantau lamaran, chat real-time, dan rekrut pekerja sambilan dalam satu dashboard."
         >
             <div className="text-center">

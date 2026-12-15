@@ -97,7 +97,7 @@ function EmployerShell({
             <aside className="sticky top-0 hidden h-screen shrink-0 lg:block">
                 <Sidebar
                     collapsed={collapsed}
-                    aria-label="Navigasi Pemberi Gig"
+                    aria-label="Navigasi Pemberi Sambilan"
                     className="rounded-none border-r border-sidebar-border bg-white p-0 ring-0"
                 >
                     <SidebarHeader
@@ -118,7 +118,7 @@ function EmployerShell({
                                         Sambilan
                                     </span>
                                     <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-                                        Pemberi Gig
+                                        Pemberi Sambilan
                                     </span>
                                 </div>
                             )}
@@ -196,12 +196,17 @@ function EmployerShell({
                         <div className="flex items-center gap-2 lg:hidden">
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button type="button" variant="ghost" size="icon-sm" aria-label="Menu Pemberi Gig">
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        aria-label="Menu Pemberi Sambilan"
+                                    >
                                         <Menu className="size-5" />
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="start" className="w-56">
-                                    <DropdownMenuLabel>Workspace Pemberi Gig</DropdownMenuLabel>
+                                    <DropdownMenuLabel>Workspace Pemberi Sambilan</DropdownMenuLabel>
                                     {workspaceLinks.map((item) => (
                                         <DropdownMenuItem key={item.href} asChild>
                                             <Link href={item.href}>
@@ -238,11 +243,11 @@ function EmployerShell({
 
                         <div className="flex min-w-0 items-center gap-2.5">
                             <span className="truncate text-sm font-semibold tracking-[-0.01em] text-foreground sm:text-[15px]">
-                                {title ?? 'Dashboard Pemberi Gig'}
+                                {title ?? 'Dashboard Pemberi Sambilan'}
                             </span>
                             <Badge variant="soft" className="hidden xl:inline-flex">
                                 <StatusDot tone="brand" />
-                                Pemberi Gig
+                                Pemberi Sambilan
                             </Badge>
                         </div>
                     </div>
@@ -251,7 +256,7 @@ function EmployerShell({
                         <Button asChild size="sm">
                             <Link href="/employer/gigs/create">
                                 <Plus className="size-4" />
-                                <span className="hidden sm:inline">Pasang Gig</span>
+                                <span className="hidden sm:inline">Pasang Sambilan</span>
                             </Link>
                         </Button>
 
@@ -261,7 +266,7 @@ function EmployerShell({
                                     <input type="hidden" name="mode" value="seeker" />
                                     <Button type="submit" variant="outline" size="sm" disabled={processing}>
                                         <ArrowLeftRight className="size-3.5" />
-                                        <span>Ke Pencari Gig</span>
+                                        <span>Ke Pencari Sambilan</span>
                                     </Button>
                                 </>
                             )}
@@ -296,7 +301,7 @@ function EmployerShell({
                                 <DropdownMenuItem asChild>
                                     <Link href="/mode-switches" method="post" data={{ mode: 'seeker' }} as="button">
                                         <ArrowLeftRight className="size-4" />
-                                        <span>Ke Mode Pencari Gig</span>
+                                        <span>Ke Mode Pencari Sambilan</span>
                                     </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuSeparator />
@@ -350,15 +355,15 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
     const seekerLinks = user
         ? [
               { href: '/dashboard', label: 'Beranda', icon: Home, exact: true },
-              { href: '/gigs', label: 'Cari Gig', icon: Compass, exact: false },
+              { href: '/gigs', label: 'Cari Sambilan', icon: Compass, exact: false },
               { href: '/applications', label: 'Lamaran Saya', icon: FileText, exact: false },
               { href: '/chat', label: 'Chat', icon: MessageSquare, exact: false },
           ]
         : [
               { href: '/', label: 'Beranda', icon: Home, exact: true },
-              { href: '/gigs', label: 'Cari Gig', icon: Compass, exact: false },
+              { href: '/gigs', label: 'Cari Sambilan', icon: Compass, exact: false },
               { href: '/cara-kerja', label: 'Cara Kerja', icon: Sparkles, exact: true },
-              { href: '/untuk-pemberi-gig', label: 'Pemberi Gig', icon: Briefcase, exact: true },
+              { href: '/untuk-pemberi-gig', label: 'Pemberi Sambilan', icon: Briefcase, exact: true },
               { href: '/bantuan', label: 'Bantuan', icon: HelpCircle, exact: true },
           ];
 
@@ -393,7 +398,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                 <>
                                     <Badge variant="soft" className="hidden xl:inline-flex">
                                         <StatusDot tone="brand" />
-                                        Pencari Gig
+                                        Pencari Sambilan
                                     </Badge>
 
                                     <Form action="/mode-switches" method="post" className="hidden sm:block">
@@ -402,7 +407,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                                 <input type="hidden" name="mode" value="employer" />
                                                 <Button type="submit" variant="outline" size="sm" disabled={processing}>
                                                     <ArrowLeftRight className="size-3.5" />
-                                                    <span>Ke Pemberi Gig</span>
+                                                    <span>Ke Pemberi Sambilan</span>
                                                 </Button>
                                             </>
                                         )}
@@ -442,7 +447,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                                     as="button"
                                                 >
                                                     <ArrowLeftRight className="size-4" />
-                                                    <span>Ke Mode Pemberi Gig</span>
+                                                    <span>Ke Mode Pemberi Sambilan</span>
                                                 </Link>
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
@@ -512,7 +517,10 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                             &middot; Soloraya &amp; Remote se-Indonesia
                         </span>
                     </div>
-                    <p>&copy; {new Date().getFullYear()} Sambilan. Satu akun untuk mencari &amp; membuka side gig.</p>
+                    <p>
+                        &copy; {new Date().getFullYear()} Sambilan. Satu akun untuk mencari &amp; membuka kerja
+                        sambilan.
+                    </p>
                 </div>
             </footer>
         </div>

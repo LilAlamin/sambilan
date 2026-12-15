@@ -70,4 +70,3 @@ func OpenApplicationChat(app *GigApplication, gig *Gig) auth.Ability[User] {
 		return nil
 	}
 }
-

@@ -30,8 +30,24 @@ func (f *UpdateProfile) Rules() validation.Rules {
 }
 
 func Edit(r *web.Request) *web.Response {
+	user := models.CurrentUser(r)
+
+	employerProfiles, err := model.Query[models.EmployerProfile]().
+		WhereEq("user_id", user.ID).
+		Limit(1).
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	var employerProfile *models.EmployerProfile
+	if len(employerProfiles) > 0 {
+		employerProfile = &employerProfiles[0]
+	}
+
 	return inertia.Render("Profile/Edit", inertia.Props{
-		"profile": models.CurrentUser(r),
+		"profile":         user,
+		"employerProfile": employerProfile,
 	})
 }
 

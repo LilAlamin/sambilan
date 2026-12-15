@@ -25,6 +25,7 @@ import {
     applicationStatusMeta,
     formatBudget,
     formatIDR,
+    getEmployerDisplayName,
     type Gig,
     type GigApplication,
     gigStatusMeta,
@@ -59,7 +60,7 @@ export default function Show({ gig, myApplication }: Props) {
                 <Button asChild variant="ghost" size="sm" className="-ml-2">
                     <Link href="/gigs">
                         <ArrowLeft className="size-4" />
-                        <span>Kembali ke daftar side gig</span>
+                        <span>Kembali ke daftar sambilan</span>
                     </Link>
                 </Button>
                 {myApplication && (
@@ -162,19 +163,32 @@ export default function Show({ gig, myApplication }: Props) {
                                 <Separator />
                                 <div className="flex items-start gap-3.5">
                                     <Avatar className="size-10">
-                                        <AvatarFallback>{getInitials(gig.employer.name)}</AvatarFallback>
+                                        <AvatarFallback>
+                                            {getInitials(getEmployerDisplayName(gig.employer))}
+                                        </AvatarFallback>
                                     </Avatar>
                                     <div className="space-y-1">
                                         <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
-                                            Tentang Pemberi Gig
+                                            Tentang Pemberi Sambilan
                                         </p>
-                                        <p className="text-sm font-semibold text-foreground">{gig.employer.name}</p>
-                                        {gig.employer.location && (
-                                            <p className="text-xs text-muted-foreground">{gig.employer.location}</p>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <p className="text-sm font-semibold text-foreground">
+                                                {getEmployerDisplayName(gig.employer)}
+                                            </p>
+                                            {gig.employer.employer_profile?.business_type && (
+                                                <Badge variant="soft" className="text-[11px]">
+                                                    {gig.employer.employer_profile.business_type}
+                                                </Badge>
+                                            )}
+                                        </div>
+                                        {(gig.employer.employer_profile?.location ?? gig.employer.location) && (
+                                            <p className="text-xs text-muted-foreground">
+                                                {gig.employer.employer_profile?.location ?? gig.employer.location}
+                                            </p>
                                         )}
-                                        {gig.employer.bio && (
+                                        {(gig.employer.employer_profile?.description ?? gig.employer.bio) && (
                                             <p className="pt-1 text-sm leading-relaxed text-muted-foreground">
-                                                {gig.employer.bio}
+                                                {gig.employer.employer_profile?.description ?? gig.employer.bio}
                                             </p>
                                         )}
                                     </div>
@@ -189,7 +203,7 @@ export default function Show({ gig, myApplication }: Props) {
                         {!user && (
                             <>
                                 <CardHeader>
-                                    <CardTitle className="text-lg">Tertarik dengan gig ini?</CardTitle>
+                                    <CardTitle className="text-lg">Tertarik dengan sambilan ini?</CardTitle>
                                     <CardDescription>
                                         Masuk atau daftar akun Sambilan untuk langsung mengirim lamaran singkat.
                                     </CardDescription>
@@ -211,7 +225,7 @@ export default function Show({ gig, myApplication }: Props) {
                                     <CardTitle className="text-lg">Ini Lowonganmu</CardTitle>
                                     <CardDescription>
                                         Kelola detail lowongan atau tinjau kandidat yang sudah melamar dari workspace
-                                        Pemberi Gig.
+                                        Pemberi Sambilan.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent>
@@ -250,7 +264,9 @@ export default function Show({ gig, myApplication }: Props) {
                                             {({ processing }) => (
                                                 <Button type="submit" disabled={processing} className="w-full">
                                                     <MessageSquare className="size-4" />
-                                                    <span>{processing ? 'Membuka Chat...' : 'Chat Pemberi Gig'}</span>
+                                                    <span>
+                                                        {processing ? 'Membuka Chat...' : 'Chat Pemberi Sambilan'}
+                                                    </span>
                                                 </Button>
                                             )}
                                         </Form>
@@ -322,9 +338,9 @@ export default function Show({ gig, myApplication }: Props) {
                         {user && !isOwner && !myApplication && gig.status === 'open' && (
                             <>
                                 <CardHeader>
-                                    <CardTitle className="text-lg">Lamar Side Gig Ini</CardTitle>
+                                    <CardTitle className="text-lg">Lamar Sambilan Ini</CardTitle>
                                     <CardDescription>
-                                        Profilmu ({user.name}) akan otomatis dilampirkan ke pemberi gig.
+                                        Profilmu ({user.name}) akan otomatis dilampirkan ke pemberi sambilan.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent>

@@ -29,6 +29,19 @@ func database(ctx context.Context) error {
 	}
 
 	now := date.Now(ctx)
+	if _, _, err := model.FirstOrCreate[models.User](ctx,
+		db.Values{"email": "admin@sambilan.id"},
+		db.Values{
+			"name":              "Super Admin Sambilan",
+			"email_verified_at": now,
+			"password":          hashed,
+			"role":              models.RoleSuperAdmin,
+			"active_mode":       models.ModeEmployer,
+		},
+	); err != nil {
+		return err
+	}
+
 	employerLoc := "Jakarta Selatan"
 	employerPhone := "081234567890"
 	employerBio := "Penyelenggara event komunitas & pemilik kedai kopi lokal di Jakarta Selatan."
@@ -45,6 +58,22 @@ func database(ctx context.Context) error {
 		},
 	)
 	if err != nil {
+		return err
+	}
+
+	businessType := "F&B & Event Organizer"
+	businessWebsite := "https://instagram.com/kopikemang.id"
+	if _, _, err := model.FirstOrCreate[models.EmployerProfile](ctx,
+		db.Values{"user_id": employer.ID},
+		db.Values{
+			"business_name": "Kopi & Event Kemang",
+			"business_type": businessType,
+			"phone":         employerPhone,
+			"location":      employerLoc,
+			"website":       businessWebsite,
+			"description":   employerBio,
+		},
+	); err != nil {
 		return err
 	}
 

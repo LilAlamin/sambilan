@@ -10,6 +10,9 @@ import (
 
 func Show(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
+	if user.IsSuperAdmin() {
+		return web.Redirect("/admin/dashboard")
+	}
 	if user.ActiveMode == models.ModeEmployer {
 		return web.Redirect("/employer/dashboard")
 	}
@@ -56,7 +59,7 @@ func Show(r *web.Request) *web.Response {
 	upcomingInterviews, err := model.Query[models.GigApplication]().
 		WhereEq("seeker_id", user.ID).
 		WhereEq("status", models.AppInterview).
-		With("gig.category", "gig.employer").
+		With("gig.category", "gig.employer.employer_profile").
 		Latest("status_updated_at").
 		OrderByDesc("id").
 		Limit(3).
@@ -67,7 +70,7 @@ func Show(r *web.Request) *web.Response {
 
 	recentApplications, err := model.Query[models.GigApplication]().
 		WhereEq("seeker_id", user.ID).
-		With("gig.category", "gig.employer").
+		With("gig.category", "gig.employer.employer_profile").
 		Latest("updated_at").
 		OrderByDesc("id").
 		Limit(4).
@@ -84,7 +87,7 @@ func Show(r *web.Request) *web.Response {
 		Scope(models.OpenGigs).
 		WhereNe("employer_id", user.ID).
 		WhereNotIn("id", appliedGigIDs).
-		With("category", "employer").
+		With("category", "employer.employer_profile").
 		WithCount("applications").
 		Latest("published_at").
 		OrderByDesc("id").
@@ -98,8 +101,13 @@ func Show(r *web.Request) *web.Response {
 		WhereEq("user_id", user.ID).
 		Select("conversation_id")
 
+	seekerAppIDs := model.Query[models.GigApplication]().
+		WhereEq("seeker_id", user.ID).
+		Select("id")
+
 	recentConversations, err := model.Query[models.Conversation]().
 		WhereIn("id", myConvIDs).
+		WhereIn("gig_application_id", seekerAppIDs).
 		With("gig_application.gig", "participants.user").
 		WithQuery("messages", func(q *model.Builder[models.Message]) *model.Builder[models.Message] {
 			return q.With("sender").OrderByDesc("id").Limit(1)

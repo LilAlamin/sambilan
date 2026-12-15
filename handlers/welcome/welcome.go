@@ -11,7 +11,7 @@ import (
 func Show(r *web.Request) *web.Response {
 	featuredGigs, err := model.Query[models.Gig]().
 		Scope(models.OpenGigs).
-		With("category", "employer").
+		With("category", "employer.employer_profile").
 		WithCount("applications").
 		Latest("published_at").
 		OrderByDesc("id").

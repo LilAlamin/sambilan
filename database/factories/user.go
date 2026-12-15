@@ -27,3 +27,8 @@ func AsEmployer(_ *factory.Faker, user *models.User) {
 func AsSeeker(_ *factory.Faker, user *models.User) {
 	user.ActiveMode = models.ModeSeeker
 }
+
+func AsSuperAdmin(_ *factory.Faker, user *models.User) {
+	user.Role = models.RoleSuperAdmin
+	user.ActiveMode = models.ModeEmployer
+}

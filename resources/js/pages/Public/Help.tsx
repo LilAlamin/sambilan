@@ -22,14 +22,14 @@ const faqs: FaqItem[] = [
     {
         id: 'dual-mode',
         category: 'akun',
-        question: 'Apakah saya harus membuat dua akun untuk mencari dan memasang side gig?',
-        answer: 'Tidak perlu. Di Sambilan, satu akun bisa digunakan untuk kedua peran sekaligus. Kamu cukup klik tombol switch mode di navbar atau sidebar untuk berpindah antara Mode Pencari Gig dan Mode Pemberi Gig kapan saja.',
+        question: 'Apakah saya harus membuat dua akun untuk mencari dan memasang sambilan?',
+        answer: 'Tidak perlu. Di Sambilan, satu akun bisa digunakan untuk kedua peran sekaligus. Kamu cukup klik tombol switch mode di navbar atau sidebar untuk berpindah antara Mode Pencari Sambilan dan Mode Pemberi Sambilan kapan saja.',
     },
     {
         id: 'biaya',
         category: 'akun',
         question: 'Apakah pendaftaran dan pemasangan lowongan di Sambilan berbayar?',
-        answer: 'Saat ini mendaftar akun, melamar side gig, maupun memasang lowongan di Sambilan dapat digunakan secara gratis.',
+        answer: 'Saat ini mendaftar akun, melamar sambilan, maupun memasang lowongan di Sambilan dapat digunakan secara gratis.',
     },
     {
         id: 'cara-lamar',
@@ -47,7 +47,7 @@ const faqs: FaqItem[] = [
         id: 'interview',
         category: 'seeker',
         question: 'Di mana saya bisa melihat jadwal interview?',
-        answer: 'Saat pemberi gig mengundangmu ke tahap interview, jadwal, lokasi atau link Google Meet, serta catatan khusus akan langsung tampil di kotak Undangan Interview pada halaman Lamaran Saya dan header ruang Chat.',
+        answer: 'Saat pemberi sambilan mengundangmu ke tahap interview, jadwal, lokasi atau link Google Meet, serta catatan khusus akan langsung tampil di kotak Undangan Interview pada halaman Lamaran Saya dan header ruang Chat.',
     },
     {
         id: 'pasang-gig',
@@ -59,13 +59,13 @@ const faqs: FaqItem[] = [
         id: 'tutup-gig',
         category: 'employer',
         question: 'Bagaimana jika kuota pekerja sudah terpenuhi?',
-        answer: 'Buka menu Kelola Lowongan di sidebar Pemberi Gig, klik Edit pada lowongan terkait, lalu ubah Status Publikasi menjadi "Tutup Lowongan" (Closed) agar tidak lagi menerima lamaran baru.',
+        answer: 'Buka menu Kelola Lowongan di sidebar Pemberi Sambilan, klik Edit pada lowongan terkait, lalu ubah Status Publikasi menjadi "Tutup Lowongan" (Closed) agar tidak lagi menerima lamaran baru.',
     },
     {
         id: 'chat-realtime',
         category: 'chat',
-        question: 'Bagaimana cara memulai chat dengan pemberi atau pencari gig?',
-        answer: 'Chat dapat dimulai langsung dari kartu lamaran pada halaman Lamaran Saya (untuk Pencari Gig) atau dari daftar pelamar di halaman detail lowongan (untuk Pemberi Gig). Pesan terkirim secara real-time.',
+        question: 'Bagaimana cara memulai chat dengan pemberi atau pencari sambilan?',
+        answer: 'Chat dapat dimulai langsung dari kartu lamaran pada halaman Lamaran Saya (untuk Pencari Sambilan) atau dari daftar pelamar di halaman detail lowongan (untuk Pemberi Sambilan). Pesan terkirim secara real-time.',
     },
 ];
 
@@ -107,8 +107,8 @@ export default function Help() {
                         <TabsList>
                             <TabsTrigger value="all">Semua</TabsTrigger>
                             <TabsTrigger value="akun">Akun &amp; Mode</TabsTrigger>
-                            <TabsTrigger value="seeker">Pencari Gig</TabsTrigger>
-                            <TabsTrigger value="employer">Pemberi Gig</TabsTrigger>
+                            <TabsTrigger value="seeker">Pencari Sambilan</TabsTrigger>
+                            <TabsTrigger value="employer">Pemberi Sambilan</TabsTrigger>
                             <TabsTrigger value="chat">Chat</TabsTrigger>
                         </TabsList>
                     </Tabs>

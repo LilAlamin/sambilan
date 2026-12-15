@@ -29,6 +29,7 @@ import {
     applicationStatusMeta,
     type Conversation,
     formatBudget,
+    getEmployerDisplayName,
     type Gig,
     type GigApplication,
     type SharedProps,
@@ -101,7 +102,7 @@ function getProfileChecks(user: User) {
 
 function getCounterpartName(conversation: Conversation, currentUserId: number): string {
     const other = conversation.participants?.find((p) => p.user_id !== currentUserId);
-    return other?.user?.name ?? conversation.gig_application?.gig?.employer?.name ?? 'Pemberi Gig';
+    return other?.user?.name ?? conversation.gig_application?.gig?.employer?.name ?? 'Pemberi Sambilan';
 }
 
 export default function Dashboard({
@@ -123,19 +124,19 @@ export default function Dashboard({
 
     const subtitle =
         stats.interview_count > 0
-            ? `Kamu punya ${stats.interview_count} jadwal interview yang sedang berlangsung. Siapkan diri dan cek pesan dari pemberi gig.`
+            ? `Kamu punya ${stats.interview_count} jadwal interview yang sedang berlangsung. Siapkan diri dan cek pesan dari pemberi sambilan.`
             : stats.active_applications > 0
               ? `${stats.active_applications} lamaran sedang diproses. Sambil menunggu, jelajahi ${stats.open_gigs_count} lowongan aktif lainnya.`
-              : `Ada ${stats.open_gigs_count} lowongan side gig terbuka hari ini. Temukan kerja fleksibel yang cocok dengan keahlianmu.`;
+              : `Ada ${stats.open_gigs_count} lowongan kerja sambilan terbuka hari ini. Temukan kerja fleksibel yang cocok dengan keahlianmu.`;
 
     return (
-        <AppLayout title="Beranda Pencari Gig">
+        <AppLayout title="Beranda Pencari Sambilan">
             {/* Greeting & Primary Actions */}
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div className="space-y-1.5">
                     <Badge variant="soft">
                         <StatusDot tone="brand" />
-                        Beranda Pencari Gig
+                        Beranda Pencari Sambilan
                     </Badge>
                     <h1 className="text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
                         Halo, {firstName}!
@@ -153,7 +154,7 @@ export default function Dashboard({
                     <Button asChild>
                         <Link href="/gigs">
                             <Search className="size-4" />
-                            <span>Cari Side Gig</span>
+                            <span>Cari Sambilan</span>
                         </Link>
                     </Button>
                 </div>
@@ -220,7 +221,7 @@ export default function Dashboard({
                                 {stats.interview_count}
                             </p>
                             <p className="mt-1 text-xs text-muted-foreground">
-                                {stats.interview_count > 0 ? 'Cek jadwal & chat pemberi gig' : 'Belum ada jadwal'}
+                                {stats.interview_count > 0 ? 'Cek jadwal & chat pemberi sambilan' : 'Belum ada jadwal'}
                             </p>
                         </CardContent>
                     </Card>
@@ -233,7 +234,7 @@ export default function Dashboard({
                     <Card className="h-full gap-2 py-5 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-raised">
                         <CardHeader>
                             <CardDescription className="font-mono text-[11px] uppercase tracking-[0.06em]">
-                                Gig Diterima
+                                Sambilan Diterima
                             </CardDescription>
                             <CardAction>
                                 <CheckCircle2
@@ -319,7 +320,7 @@ export default function Dashboard({
                                                 </Badge>
                                             </div>
                                             <p className="text-xs text-muted-foreground">
-                                                Oleh {app.gig?.employer?.name ?? 'Pemberi Gig'}
+                                                Oleh {getEmployerDisplayName(app.gig?.employer)}
                                             </p>
                                             <div className="space-y-1 pt-1 text-xs text-foreground">
                                                 {app.interview_schedule && (
@@ -347,7 +348,7 @@ export default function Dashboard({
                                                 {({ processing }) => (
                                                     <Button type="submit" size="sm" disabled={processing}>
                                                         <MessageSquare className="size-3.5" />
-                                                        <span>Chat Pemberi Gig</span>
+                                                        <span>Chat Pemberi Sambilan</span>
                                                     </Button>
                                                 )}
                                             </Form>
@@ -428,7 +429,7 @@ export default function Dashboard({
                                                                 </span>
                                                             )}
                                                             <span>&middot;</span>
-                                                            <span>{app.gig?.employer?.name ?? 'Pemberi Gig'}</span>
+                                                            <span>{getEmployerDisplayName(app.gig?.employer)}</span>
                                                         </p>
 
                                                         {app.status !== 'rejected' && (
@@ -483,7 +484,7 @@ export default function Dashboard({
                                             Belum ada lamaran yang dikirim
                                         </p>
                                         <p className="max-w-sm text-xs text-muted-foreground">
-                                            Mulai lamar side gig pertamamu untuk memantau tahapan seleksi, jadwal
+                                            Mulai lamar kerja sambilan pertamamu untuk memantau tahapan seleksi, jadwal
                                             interview, dan chat langsung di sini.
                                         </p>
                                     </div>
@@ -499,11 +500,11 @@ export default function Dashboard({
                     </Card>
 
                     {/* Recommended Open Gigs */}
-                    <section aria-label="Rekomendasi side gig" className="space-y-4">
+                    <section aria-label="Rekomendasi sambilan" className="space-y-4">
                         <div className="flex items-end justify-between gap-3">
                             <div>
                                 <h2 className="text-lg font-bold tracking-[-0.02em] text-foreground">
-                                    Rekomendasi Side Gig Untukmu
+                                    Rekomendasi Sambilan Untukmu
                                 </h2>
                                 <p className="text-sm text-muted-foreground">
                                     Lowongan terbaru yang belum kamu lamar di Soloraya maupun remote.
@@ -530,7 +531,7 @@ export default function Dashboard({
                                         Semua lowongan terbaru sudah kamu lamar atau belum ada lowongan baru.
                                     </p>
                                     <Button asChild variant="outline" size="sm">
-                                        <Link href="/gigs">Buka Halaman Cari Gig</Link>
+                                        <Link href="/gigs">Buka Halaman Cari Sambilan</Link>
                                     </Button>
                                 </CardContent>
                             </Card>
@@ -549,7 +550,7 @@ export default function Dashboard({
                             </div>
                             <CardDescription>
                                 {profile.percent === 100
-                                    ? 'Profilmu lengkap dan siap menarik perhatian pemberi gig.'
+                                    ? 'Profilmu lengkap dan siap menarik perhatian pemberi sambilan.'
                                     : 'Profil yang lengkap memperbesar peluang diterima lebih cepat.'}
                             </CardDescription>
                         </CardHeader>
@@ -605,7 +606,7 @@ export default function Dashboard({
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base">Chat Terbaru</CardTitle>
-                            <CardDescription>Obrolan aktif dengan pemberi gig.</CardDescription>
+                            <CardDescription>Obrolan aktif dengan pemberi sambilan.</CardDescription>
                             <CardAction>
                                 <Button asChild variant="link" size="sm" className="px-0">
                                     <Link href="/chat">
@@ -652,7 +653,7 @@ export default function Dashboard({
                             ) : (
                                 <div className="rounded-2xl bg-surface p-4 text-center text-xs text-muted-foreground ring-1 ring-border/70">
                                     Belum ada percakapan. Kirim lamaran terlebih dahulu untuk mulai chat dengan pemberi
-                                    gig.
+                                    sambilan.
                                 </div>
                             )}
                         </CardContent>
@@ -667,8 +668,8 @@ export default function Dashboard({
                             </div>
                             <CardTitle className="text-base">Butuh bantuan di usahamu?</CardTitle>
                             <CardDescription>
-                                Beralih ke Mode Pemberi Gig kapan saja untuk pasang lowongan sambilan tanpa buat akun
-                                baru.
+                                Beralih ke Mode Pemberi Sambilan kapan saja untuk pasang lowongan sambilan tanpa buat
+                                akun baru.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -684,7 +685,7 @@ export default function Dashboard({
                                             disabled={processing}
                                         >
                                             <ArrowLeftRight className="size-3.5" />
-                                            <span>Beralih ke Mode Pemberi Gig</span>
+                                            <span>Beralih ke Mode Pemberi Sambilan</span>
                                         </Button>
                                     </>
                                 )}

@@ -8,12 +8,18 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/admincategories"
+	"app/handlers/admindashboard"
+	"app/handlers/admingigs"
+	"app/handlers/adminusers"
+	"app/handlers/adminusersuspensions"
 	"app/handlers/applications"
 	"app/handlers/conversations"
 	"app/handlers/dashboards"
 	"app/handlers/employerapplications"
 	"app/handlers/employerdashboard"
 	"app/handlers/employergigs"
+	"app/handlers/employerprofiles"
 	"app/handlers/gigs"
 	"app/handlers/messages"
 	"app/handlers/modeswitches"
@@ -22,6 +28,7 @@ import (
 	"app/handlers/registrations"
 	"app/handlers/sessions"
 	"app/handlers/welcome"
+	appmiddleware "app/middleware"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
@@ -42,13 +49,14 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/register", registrations.Store)
 	})
 
-	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+	route.Middleware(auth.Authenticate{}, appmiddleware.RejectSuspended{}).Group(func(route *routing.Router) {
 		route.Post("/logout", sessions.Destroy).Name("logout")
 		route.Get("/dashboard", dashboards.Show).Name("dashboard")
 		route.Post("/mode-switches", modeswitches.Store).Name("mode.switch")
 
 		route.Get("/profile", profiles.Edit).Name("profile.edit")
 		route.Patch("/profile", profiles.Update).Name("profile.update")
+		route.Patch("/employer/profile", employerprofiles.Update).Name("employer.profile.update")
 
 		route.Get("/applications", applications.Index).Name("applications.index")
 		route.Post("/gigs/{gig}/applications", applications.Store).Name("applications.store")
@@ -69,6 +77,22 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/applications/{application}/chat", conversations.Store).Name("applications.chat.store")
 		route.Get("/chat/{conversation}", conversations.Show).Name("chat.show")
 		route.Post("/chat/{conversation}/messages", messages.Store).Name("chat.messages.store")
+
+		route.Middleware(appmiddleware.RequireAdmin{}).Group(func(route *routing.Router) {
+			route.Get("/admin/dashboard", admindashboard.Show).Name("admin.dashboard")
+			route.Get("/admin/users", adminusers.Index).Name("admin.users.index")
+			route.Post("/admin/users/{user}/suspension", adminusersuspensions.Store).Name("admin.users.suspend")
+			route.Delete("/admin/users/{user}/suspension", adminusersuspensions.Destroy).Name("admin.users.unsuspend")
+
+			route.Get("/admin/gigs", admingigs.Index).Name("admin.gigs.index")
+			route.Patch("/admin/gigs/{gig}", admingigs.Update).Name("admin.gigs.update")
+			route.Delete("/admin/gigs/{gig}", admingigs.Destroy).Name("admin.gigs.destroy")
+
+			route.Get("/admin/categories", admincategories.Index).Name("admin.categories.index")
+			route.Post("/admin/categories", admincategories.Store).Name("admin.categories.store")
+			route.Patch("/admin/categories/{category}", admincategories.Update).Name("admin.categories.update")
+			route.Delete("/admin/categories/{category}", admincategories.Destroy).Name("admin.categories.destroy")
+		})
 	})
 
 	route.Fallback(func(*web.Request) *web.Response {

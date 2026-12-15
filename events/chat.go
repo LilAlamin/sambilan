@@ -21,4 +21,3 @@ func (e MessageSent) BroadcastOn() []broadcast.Channel {
 		broadcast.Private(fmt.Sprintf("conversations.%d", e.ConversationID)),
 	}
 }
-

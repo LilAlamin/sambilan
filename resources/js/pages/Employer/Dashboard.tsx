@@ -33,12 +33,12 @@ function getInitials(name: string): string {
 
 export default function Dashboard({ stats, recentApplications, myGigs }: Props) {
     return (
-        <AppLayout title="Dashboard Pemberi Gig">
+        <AppLayout title="Dashboard Pemberi Sambilan">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div className="space-y-1.5">
                     <Badge variant="soft">
                         <Briefcase className="size-3" />
-                        Workspace Pemberi Gig
+                        Workspace Pemberi Sambilan
                     </Badge>
                     <h1 className="text-2xl font-bold tracking-[-0.03em] text-foreground sm:text-3xl">
                         Dashboard Perekrutan

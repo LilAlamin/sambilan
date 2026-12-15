@@ -10,6 +10,9 @@ import (
 
 func Show(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
+	if user.IsSuperAdmin() {
+		return web.Redirect("/admin/dashboard")
+	}
 
 	totalGigs, err := model.Query[models.Gig]().
 		WhereEq("employer_id", user.ID).

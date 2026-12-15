@@ -8,7 +8,7 @@ const sections = [
     },
     {
         title: '2. Penggunaan Informasi',
-        body: 'Data profil digunakan untuk menampilkan kredibilitasmu kepada Pemberi Gig saat melamar atau kepada Pelamar saat kamu membuka lowongan, mengelola status seleksi dan jadwal interview, serta menjaga keamanan akun.',
+        body: 'Data profil digunakan untuk menampilkan kredibilitasmu kepada Pemberi Sambilan saat melamar atau kepada Pelamar saat kamu membuka lowongan, mengelola status seleksi dan jadwal interview, serta menjaga keamanan akun.',
     },
     {
         title: '3. Visibilitas Data di Platform',
@@ -16,7 +16,7 @@ const sections = [
     },
     {
         title: '4. Pesan Chat Real-Time',
-        body: 'Percakapan di dalam ruang chat hanya dapat diakses oleh peserta yang terlibat langsung pada lamaran terkait (Pemberi Gig dan Pelamar yang bersangkutan).',
+        body: 'Percakapan di dalam ruang chat hanya dapat diakses oleh peserta yang terlibat langsung pada lamaran terkait (Pemberi Sambilan dan Pelamar yang bersangkutan).',
     },
     {
         title: '5. Hak Pengguna',
