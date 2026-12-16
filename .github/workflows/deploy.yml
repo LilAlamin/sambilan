@@ -79,5 +79,5 @@ jobs:
 
       - name: Verify live healthcheck
         run: |
-          curl -fsS --retry 6 --retry-delay 3 https://sambilan.135.171.171.239.nip.io/up > /dev/null
+          curl -fsSL --retry 6 --retry-delay 3 https://sambilan.my.id/up > /dev/null
           echo "Sambilan is UP!"
