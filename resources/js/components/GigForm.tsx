@@ -222,7 +222,7 @@ export default function GigForm({ action, method, categories, gig, submitLabel, 
                                     name="budget_min"
                                     type="number"
                                     min={10000}
-                                    step={5000}
+                                    step={1}
                                     required
                                     defaultValue={gig?.budget_min ?? 150000}
                                     aria-invalid={Boolean(errors.budget_min)}
@@ -242,7 +242,7 @@ export default function GigForm({ action, method, categories, gig, submitLabel, 
                                     name="budget_max"
                                     type="number"
                                     min={10000}
-                                    step={5000}
+                                    step={1}
                                     defaultValue={gig?.budget_max ?? ''}
                                     aria-invalid={Boolean(errors.budget_max)}
                                     className="h-11 font-mono tabular-nums"

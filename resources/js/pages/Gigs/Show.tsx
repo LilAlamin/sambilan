@@ -382,7 +382,7 @@ export default function Show({ gig, myApplication }: Props) {
                                                             name="proposed_pay"
                                                             type="number"
                                                             min={1000}
-                                                            step={5000}
+                                                            step={1}
                                                             placeholder={String(gig.budget_min)}
                                                             aria-invalid={Boolean(errors.proposed_pay)}
                                                             className="font-mono tabular-nums"
