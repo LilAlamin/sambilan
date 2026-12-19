@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout';
+import { reverbConfigured } from '@/app';
 import { cn } from '@/lib/utils';
 import { applicationStatusMeta, type ChatMessage, type Conversation, type SharedProps } from '@/types';
 
@@ -43,7 +44,8 @@ function getInitials(name: string): string {
 
 export default function Show({ conversation, messages: initialMessages }: Props) {
     const user = usePage<SharedProps>().props.auth?.user ?? null;
-    const connectionStatus = useConnectionStatus();
+    const rawConnectionStatus = useConnectionStatus();
+    const connectionStatus = reverbConfigured ? rawConnectionStatus : 'disconnected';
     const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
     const [typingUser, setTypingUser] = useState<string | null>(null);
 

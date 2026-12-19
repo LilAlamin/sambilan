@@ -25,6 +25,11 @@ jobs:
           cache: 'npm'
 
       - name: Install frontend dependencies & build assets
+        env:
+          VITE_REVERB_APP_KEY: ${{ vars.VITE_REVERB_APP_KEY || 'sambilan-key' }}
+          VITE_REVERB_HOST: sambilan.my.id
+          VITE_REVERB_PORT: '443'
+          VITE_REVERB_SCHEME: https
         run: |
           npm ci
           npm run build
